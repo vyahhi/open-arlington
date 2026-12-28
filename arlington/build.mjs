@@ -63,7 +63,7 @@ writeFileSync(resolve(output,'arlington/walk/app.js'),js);
 let html=read('medford/walk/index.html').replaceAll('Medford','Arlington').replaceAll('medford','arlington').replaceAll('City of Arlington','Town of Arlington')
   .replace(/https:\/\/openarlington\.org\/arlington\/walk\//g,'https://vyahhi.github.io/open-arlington/arlington/walk/')
   .replace(/^<meta[^>]*(?:og:image|twitter:image)[^>]*>\n/gm,'')
-  .replace('../home/mark.svg','../mark.svg').replace('href="../index.html"','href="../atlas.html"')
+  .replace('../home/mark.svg','../mark.svg').replaceAll('href="../index.html"','href="../atlas.html"')
   .replace(/\s*<button id="sfx"[\s\S]*?<\/button>/,'')
   .replace(/app\.js\?v=[^"]+/,'app.js?v='+hash)
   .replace('<h3>Transit</h3>','').replace('<h3>Civic reports</h3>','')

@@ -15,3 +15,5 @@ City paths, labels, camera views, source wording and small compatibility fixes a
 The independent application and Git history are preserved in `vyahhi/open-arlington-prototype`. The new source is an actual GitHub fork of `natea/OpenMedford`. Deployment remains in the personal Pages repository's `open-arlington/` subfolder; the root link list and TIM remain intact. Legacy prototype parcel/building links redirect to the upstream atlas; coordinate views redirect to Walk.
 
 Checks cover acquisition/privacy/roof support, upstream terrain/facades, module provenance, absence of audio, walking/share links, search, layer switches, atlas inspection and atlas-to-Walk navigation on desktop and phone viewports. A phone viewport is not a real-device performance test.
+
+The inherited GitHub workflows are disabled in this fork: their checks and scheduled address refresh target Cambridge datasets and scripts. Run the Arlington checks in the root README; the personal Pages repository handles publication.

@@ -1,5 +1,5 @@
 import {test,expect} from '@playwright/test';
-async function ready(page){await page.waitForFunction(()=>window.arlingtonWalk?.ready&&window.arlingtonWalk.stats().settled);await expect(page.locator('#loading')).toBeHidden();}
+async function ready(page){await page.waitForFunction(()=>window.arlingtonWalk?.ready&&window.arlingtonWalk.stats().settled&&!window.arlingtonWalk.covered);await expect(page.locator('#loading')).toBeHidden();await expect(page.locator('#hold')).toHaveCount(0);}
 
 test('upstream street renderer loads Arlington, walks, restores a view and switches drawing modes',async({page},info)=>{
   const errors=[],bad=[],external=[];page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')errors.push(m.text())});

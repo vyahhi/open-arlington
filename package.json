@@ -1,0 +1,22 @@
+{
+  "name": "open-arlington-medford-fork",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node arlington/build.mjs",
+    "dev": "python3 -m http.server 5182 --bind 127.0.0.1 --directory dist",
+    "test": "node --test arlington/pipeline/tests/*.test.js arlington/tests/*.test.mjs",
+    "test:e2e": "playwright test",
+    "data": ".venv/bin/python arlington/build_data.py"
+  },
+  "dependencies": {
+    "three": "0.180.0",
+    "earcut": "3.0.2",
+    "earcut-atlas": "npm:earcut@3.3.0",
+    "esbuild": "0.25.12"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.59.0"
+  }
+}

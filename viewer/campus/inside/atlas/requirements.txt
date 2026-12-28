@@ -1,3 +1,0 @@
--r ../../../../requirements.txt
-pyproj==3.8.0
-reportlab==5.2.0

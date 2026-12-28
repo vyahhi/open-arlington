@@ -1,6 +1,0 @@
-body.specs{display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden}
-body.specs .topbar{position:static}
-.specs-intro{padding:16px var(--pad);background:#fbfaf6;border-bottom:4px solid var(--wood)}
-.specs-intro p{max-width:none;font-size:16px;color:var(--ink-soft)}
-.specs-frame{flex:1;width:100%;border:0;background:var(--routed)}
-@media(max-width:720px){.specs-intro p{font-size:14px}}

@@ -1,0 +1,17 @@
+# Migration to the OpenMedford fork
+
+The application builds OpenMedford's actual `medford/walk/src/app.mjs` and shared Open Cambridge modules in `viewer/`. It does not import the prototype renderer, materials or UI. The compiler records the module graph in `build-provenance.json`.
+
+Medford is preferred because it already separates MassGIS parcels/buildings from municipal heights, trees and OSM streets. Cambridge has more location-specific source schemas, landmarks and corridors. Medford made the regional adaptation while retaining Cambridge's architecture, foliage, surfaces and lighting.
+
+`arlington/build_data.py` converts the audited Arlington snapshot into upstream building/parcel tiles, terrain posts, feature buckets, height CSV, compact tree table, assessor fronts, address search and skyline contracts. Source identities and the complete Arlington catalog remain represented. Square 50 ft terrain display posts are interpolated from the georeferenced original grid; this adds no measurement accuracy.
+
+The street renderer consumes sidewalk display polygons inferred from OSM centerlines/side tags, trimmed against carriageways and footprints. These are illustration, not municipal sidewalk surveys. Canopy widths are illustrative; positions, recorded heights and trunk diameters retain their source distinction.
+
+The original 1,004 fitted LiDAR roof profiles remain in the pipeline snapshot. The upstream renderer currently draws assessor-driven illustrative roofs within the retained height; it does not yet consume those measured profiles.
+
+City paths, labels, camera views, source wording and small compatibility fixes are centralized in `arlington/build.mjs`. Shared renderer files are unchanged. Sound and city-specific live transit/reports without Arlington data are disabled. No music or sound is downloaded or deployed. Cambridge bridge/river/paving survey fixtures are replaced by empty profile data, so foreign geography is not drawn in Arlington.
+
+The independent application and Git history are preserved in `vyahhi/open-arlington-prototype`. The new source is an actual GitHub fork of `natea/OpenMedford`. Deployment remains in the personal Pages repository's `open-arlington/` subfolder; the root link list and TIM remain intact. Legacy prototype parcel/building links redirect to the upstream atlas; coordinate views redirect to Walk.
+
+Checks cover acquisition/privacy/roof support, upstream terrain/facades, module provenance, absence of audio, walking/share links, search, layer switches, atlas inspection and atlas-to-Walk navigation on desktop and phone viewports. A phone viewport is not a real-device performance test.

@@ -1,5 +1,0 @@
-Round 2 for your piece. A separate critic with fresh context drove both running walks and judged your piece. Its verdict and gaps are in /tmp/gauntlet/critique-r1/buildings.md with screenshots in /tmp/gauntlet/critique-r1/buildings/ . Read it in full and look at its screenshots.
-
-First bring your worktree up to the integrated round 1: `git merge openspec/port-to-medford` (head b29b4ae; it contains all six pieces plus the integrator's fixes: one shared frame slice in pace.mjs, one inspector through inspect(hit), tree pits drawn by the green piece only). Rebuild the bundle after merging rather than resolving app.js by hand.
-
-Then fix the biggest gap the critic names, and as many of its further gaps and broken items as you can do well. Same rules as /tmp/gauntlet/BRIEF.md, same ownership as before, shared-file edits small and marked. If the critic asks for something the rules forbid, say so instead of doing it. Retake matched captures, keep every check green, commit locally, and report with worker_done: commits, what you changed for each gap, capture folder, frame times, shared-file edits, and what still loses. Another fresh critic will judge the result.

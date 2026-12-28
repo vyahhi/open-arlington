@@ -1,8 +1,0 @@
-{
-  "private": true,
-  "type": "module",
-  "description": "Build-time dependencies of the openmedford.org Worker (bundled by wrangler).",
-  "dependencies": {
-    "marked": "18.4.4"
-  }
-}

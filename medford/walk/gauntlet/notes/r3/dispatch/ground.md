@@ -1,8 +1,0 @@
-Round 3 for your piece. A new critic with fresh context judged the integrated round 2. Its verdict and gaps are in /tmp/gauntlet/critique-r2/ground.md with screenshots in /tmp/gauntlet/critique-r2/ground/ . Read it in full and look at its screenshots.
-
-First bring your worktree up to the integrated round 2: `git merge openspec/port-to-medford` (head 89c1bba). Rebuild the bundle after merging rather than resolving app.js by hand.
-
-Then fix the biggest gap the critic names, the items it calls broken, and as many further gaps as you can do well. Same rules as /tmp/gauntlet/BRIEF.md, same ownership, shared-file edits small and marked. If the critic asks for something the rules forbid, say so instead of doing it. Retake matched captures, keep every check green, commit locally, and report with worker_done: commits, what you changed for each gap, capture folder, frame times, shared-file edits, and what still loses. Another fresh critic will judge the result.
-
-Lead's note:
-On paint the City does not map: the project rule names sidewalks, crossings and signals as things drawn only where a source maps them, and that stays. Crosswalks and stop bars appear only where the City or OpenStreetMap maps a crossing or a stop line. Centre lines and lane lines are different: where OpenStreetMap records a two-way street, its lanes count or a oneway tag, you may paint a centre line or lane lines from those recorded facts as labelled illustration ("lane paint drawn from OpenStreetMap lane tags, not surveyed"), absent in Geometry mode. Do not paint them where no tag supports it. The silver-white sun sheen is yours to fix in the surface materials; agree the sun values with what light.mjs exposes rather than editing it.

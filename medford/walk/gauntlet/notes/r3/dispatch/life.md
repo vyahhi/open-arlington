@@ -1,8 +1,0 @@
-Round 3 for your piece. A new critic with fresh context judged the integrated round 2. Its verdict and gaps are in /tmp/gauntlet/critique-r2/life.md with screenshots in /tmp/gauntlet/critique-r2/life/ . Read it in full and look at its screenshots.
-
-First bring your worktree up to the integrated round 2: `git merge openspec/port-to-medford` (head 89c1bba). Rebuild the bundle after merging rather than resolving app.js by hand.
-
-Then fix the biggest gap the critic names, the items it calls broken, and as many further gaps as you can do well. Same rules as /tmp/gauntlet/BRIEF.md, same ownership, shared-file edits small and marked. If the critic asks for something the rules forbid, say so instead of doing it. Retake matched captures, keep every check green, commit locally, and report with worker_done: commits, what you changed for each gap, capture folder, frame times, shared-file edits, and what still loses. Another fresh critic will judge the result.
-
-Lead's note:
-Signals stay where OpenStreetMap or the City maps them: if Medford Square has mapped signals that are not in view from the opening on High Street (heading 108, set by the integrator in views.mjs and medford_walk/build.py), make sure they are built and visible at their mapped junctions; do not add unmapped ones. Street lamps, poles and kerbside furniture are illustration and may line every frontage with a City sidewalk, including the opening view. Rail track may be drawn along the mapped rail lines (OpenStreetMap railway ways or the MBTA shapes already in data/medford/layers/), so trains run on something. Do not change the opening view; ask the lead if you think it should move.

@@ -1,9 +1,0 @@
-.qa .lede{max-width:60ch;margin-bottom:34px}
-.qa dl{margin:0;max-width:72ch}
-.qa dt{font:700 clamp(20px,1.7vw,23px)/1.2 var(--sign);letter-spacing:.02em;margin:26px 0 6px}
-.qa dd{margin:0}
-.qa dd p{margin:0 0 10px}
-.qa ul.groups{margin:8px 0 12px;padding-left:20px}
-.qa ul.groups li{margin:4px 0}
-.qa ol{max-width:72ch;padding-left:22px}
-.qa ol li{margin:12px 0}

@@ -27,3 +27,16 @@ proposal.md
 deploy/site/
 deploy/.wrangler/
 .wrangler/
+
+# Arlington port: raw inputs and local build tools
+/node_modules/
+/dist/
+/arlington/pipeline/sources
+/arlington/pipeline/.venv
+**/__pycache__/
+/test-results/
+/playwright-report/
+
+/viewer/node_modules
+/.venv
+/arlington/first-fork.png

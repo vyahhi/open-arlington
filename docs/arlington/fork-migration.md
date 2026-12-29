@@ -17,3 +17,5 @@ The independent application and Git history are preserved in `vyahhi/open-arling
 Checks cover acquisition/privacy/roof support, upstream terrain/facades, module provenance, absence of audio, walking/share links, search, layer switches, atlas inspection and atlas-to-Walk navigation on desktop and phone viewports. A phone viewport is not a real-device performance test.
 
 The inherited GitHub workflows are disabled in this fork: their checks and scheduled address refresh target Cambridge datasets and scripts. Run the Arlington checks in the root README; the personal Pages repository handles publication.
+
+The [Center pass](center-pilot.md) adds five photo-guided building appearances and a separate OSM/USGS church tower component. Its helper emits triangles and prisms into the existing merged shell; native GIS rings/heights and the default start are preserved. Center main roof slopes and facade/tower ornament dimensions remain illustrative.

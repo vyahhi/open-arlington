@@ -1,0 +1,137 @@
+{
+  "reviewed": "2026-12-28",
+  "buildings": [
+    {
+      "structure": "228287_907379",
+      "name": "Mass Ave storefront row",
+      "expected_address": "713-715 MASS AVE",
+      "photos": [
+        "mapillary-214411386876872"
+      ],
+      "observations": {
+        "finish": "brick",
+        "wall": "#f0d7c7",
+        "colour": "red brick",
+        "full_storeys": 1,
+        "roof_form": "flat",
+        "porch_tiers": 0,
+        "uniform_shopfront": true,
+        "accent": "#333c40",
+        "note": "The low red-brick storefront row between the bank and Central Street has one visible full storey and a continuous flat roof/parapet. The overlay suppresses seeded changes of masonry, roofline and awnings between invented sub-buildings. The GIS outline spans the 713\u2013715 and 705 assessor parcels; individual shop widths and current tenants are unverified."
+      }
+    },
+    {
+      "structure": "228249_907384",
+      "name": "Mass Ave / Central Street corner",
+      "expected_address": "727-733 MASS AVE",
+      "photos": [
+        "mapillary-214411386876872"
+      ],
+      "observations": {
+        "finish": "brick",
+        "wall": "#ead5c9",
+        "colour": "red brick with pale trim",
+        "full_storeys": 2,
+        "roof_form": "flat",
+        "porch_tiers": 0,
+        "uniform_shopfront": true,
+        "accent": "#eee6d8",
+        "note": "The corner building immediately east of the church has red masonry, pale horizontal trim, upper windows and a flat roof. Two visible full storeys steer the existing renderer. Exact shopfronts and lettering remain the source OSM illustration, not a claim about current tenants."
+      }
+    },
+    {
+      "structure": "228229_907407",
+      "name": "Historic church at 735 Mass Ave",
+      "expected_address": "735 MASS AVE",
+      "photos": [
+        "commons-86500420",
+        "mapillary-214411386876872"
+      ],
+      "observations": {
+        "finish": "boards",
+        "wall": "#f1f0e6",
+        "colour": "white clapboard with blue doors and cupola",
+        "full_storeys": 1,
+        "roof_form": "gable",
+        "porch_tiers": 0,
+        "accent": "#2e659b",
+        "landmark": "church",
+        "front_normal": [
+          -0.176,
+          -0.984
+        ],
+        "note": "The 2020 photo shows white clapboard, a classical pediment, blue double doors, a tiered front tower and blue cupola. The older MassGIS roofprint omits the projecting front tower: a separate 2021 OSM outline and 146 cached USGS class-6 returns support a roughly 90.6-ft tower component. The native 46.8-ft nave height is retained. Roof slopes, tower tiers and exact facade dimensions remain photo-guided illustration. This is the historic building, not a claim about its current congregation."
+      },
+      "view": [
+        2880,
+        -185,
+        322
+      ]
+    },
+    {
+      "structure": "228278_907306",
+      "name": "Arlington Town Hall",
+      "public_address": "730 Massachusetts Avenue",
+      "expected_address": "730 MASS AVE",
+      "photos": [
+        "commons-150394901",
+        "commons-6397093",
+        "commons-123064385"
+      ],
+      "observations": {
+        "finish": "block",
+        "wall": "#d6c6ad",
+        "colour": "buff sandstone",
+        "full_storeys": 2,
+        "roof_form": "hip",
+        "porch_tiers": 0,
+        "accent": "#493e34",
+        "landmark": "town-hall",
+        "front_normal": [
+          0.175,
+          0.985
+        ],
+        "note": "Buff stone, two principal levels, a shallow slate roof, balustraded cornice and three arched entrances facing Massachusetts Avenue. The July 2024 photograph shows the upper lantern removed; the complete tower from the 2009/2022 references is omitted. Roof planes, masonry joints and facade dimensions are photo-guided illustration, not a measured hip-roof fit."
+      },
+      "view": [
+        2950,
+        -125,
+        190
+      ]
+    },
+    {
+      "structure": "228382_907297",
+      "name": "Robbins Library",
+      "public_address": "700 Massachusetts Avenue",
+      "expected_address": "680 MASS AVE",
+      "identity_evidence": {
+        "url": "https://www.openstreetmap.org/way/31495194",
+        "footprint_iou": 0.804,
+        "note": "The named OSM library footprint overlaps this MassGIS structure. Native assessor parcel address 680 MASS AVE is retained separately from the public library address 700 Massachusetts Avenue."
+      },
+      "photos": [
+        "commons-94261429"
+      ],
+      "observations": {
+        "finish": "block",
+        "wall": "#d6c5a4",
+        "colour": "buff sandstone with slate roof",
+        "full_storeys": 2,
+        "roof_form": "hip",
+        "porch_tiers": 0,
+        "accent": "#53615c",
+        "landmark": "library",
+        "front_normal": [
+          -0.976,
+          0.216
+        ],
+        "note": "The west-facing historic facade has three tall round-arched window bays on each side of a central pedimented entrance, two main window levels and a low slate hip roof. The overlay adds six observed arch bays, entrance and cornice while retaining the irregular source roofprint. Rear additions and exact openings are unverified."
+      },
+      "view": [
+        3120,
+        -300,
+        100
+      ]
+    }
+  ]
+}

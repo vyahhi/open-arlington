@@ -1,0 +1,73 @@
+{
+  "osm_way": 39561105,
+  "version": 7,
+  "timestamp": "2021-07-13T03:52:46Z",
+  "source_url": "https://www.openstreetmap.org/way/39561105",
+  "license": "ODbL-1.0",
+  "license_url": "https://www.openstreetmap.org/copyright",
+  "outline_xy": [
+    [
+      2759.28,
+      -5.07
+    ],
+    [
+      2768.39,
+      -7.3
+    ],
+    [
+      2765.42,
+      -20.86
+    ],
+    [
+      2796.26,
+      -27.48
+    ],
+    [
+      2799.52,
+      -13.33
+    ],
+    [
+      2806.79,
+      -14.9
+    ],
+    [
+      2825.13,
+      90.38
+    ],
+    [
+      2763.88,
+      100.85
+    ],
+    [
+      2757.23,
+      66.93
+    ],
+    [
+      2771.04,
+      65.46
+    ],
+    [
+      2759.28,
+      -5.07
+    ]
+  ],
+  "front_extension_xy": [
+    [
+      2765.42,
+      -20.86
+    ],
+    [
+      2796.26,
+      -27.48
+    ],
+    [
+      2799.52,
+      -13.33
+    ],
+    [
+      2768.39,
+      -7.3
+    ]
+  ],
+  "note": "OSM 2021 outline includes the projecting front tower omitted by the retained MassGIS roofprint. Only the front extension is added to the illustration; native source geometry is unchanged."
+}

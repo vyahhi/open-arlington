@@ -5,6 +5,7 @@ import {readFileSync,writeFileSync,mkdirSync,cpSync,rmSync} from 'node:fs';
 import {resolve,relative} from 'node:path';
 import {createHash} from 'node:crypto';
 import {pilotPage} from './pilot/page.mjs';
+import {centerPage} from './pilot/center/page.mjs';
 const root=resolve(import.meta.dirname,'..');
 const read=p=>readFileSync(resolve(root,p),'utf8');
 const views=read('arlington/views.json');
@@ -20,22 +21,28 @@ const plugin={name:'arlington-city-profile',setup(api){
     if(file==='sound.mjs')throw Error('Audio is not part of the Arlington build');
     const patch=(from,to)=>{if(!code.includes(from))throw Error('Upstream pilot hook changed: '+file+' '+from.slice(0,65));code=code.replace(from,to);};
     if(file==='fronts.mjs'){
-      code='import {pilotForRow,pilotLook} from "../../../arlington/pilot/profile.mjs";\n'+code;
+      code='import {pilotForRow,pilotLook,pilotSegments} from "../../../arlington/pilot/profile.mjs";\n'+code;
       patch('return {loc, use, address:', 'return {pilot:pilotForRow(row), loc, use, address:');
       patch('flatTint: 0.62 + ((seed >>> 20) % 10) * 0.025,','flatTint: 0.62 + ((seed >>> 20) % 10) * 0.025, ...pilotLook(row),');
-      patch('export function roofOf(cls, info, box, seed) {','export function roofOf(cls, info, box, seed) {\n  if(info?.pilot?.observations.roof_form === "gable") return {form:"gable",pitch:0.72};');
+      patch('  return out;\n}\n\n/** Upper-storey window bays', '  return pilotSegments(p,out);\n}\n\n/** Upper-storey window bays');
+      patch('export function roofOf(cls, info, box, seed) {','export function roofOf(cls, info, box, seed) {\n  if(info?.pilot?.observations.roof_form) return {form:info.pilot.observations.roof_form,pitch:info.pilot.observations.roof_form === "hip" ? 0.28 : 0.72};');
       patch('let levels = info && info.main && info.stories >= 1 ? Math.floor(info.stories + 0.01) : 0;', 'let levels = info?.pilot?.observations.full_storeys || (info && info.main && info.stories >= 1 ? Math.floor(info.stories + 0.01) : 0);');
       patch('export function porchLevels(p) {','export function porchLevels(p) {\n  const observed=p.info?.pilot?.observations.porch_tiers;\n  if(observed != null){const w=p.walls[p.front];return w && p.look.kind === "wood" && w.len >= 15 && w.streetD >= 25 && bays(w).n >= 2 ? Math.min(observed,p.levels) : 0;}');
     }
     if(file==='buildings.mjs'){
       code='import {decoratePilot,pilotRecord,pilotForRow} from "../../../arlington/pilot/profile.mjs";\n'+code;
-      patch('        p.front = frontWall(p, index);','        decoratePilot(p,b);\n        p.front = frontWall(p, index);');
+      patch('        p.front = frontWall(p, index);','        decoratePilot(p,b);\n        p.front = p.landmark?.front ?? frontWall(p, index);');
       patch('        // The storefront kind drawn from the assessor Style', '        Object.assign(p.record,pilotRecord(p));\n        // The storefront kind drawn from the assessor Style');
       patch('if (fronts) for (const r of b.records) r.address = fronts.get(r.row)?.address || "";', 'if (fronts) for (const r of b.records) {r.address = fronts.get(r.row)?.address || ""; r.pilot=pilotForRow(r.row); }');
     }
     if(file==='shell.mjs'){
-      code='import {roofZ} from "../../../arlington/pilot/geometry.mjs";\n'+code;
-      patch('if (R.form === "gable" || R.form === "hip") {','if (R.measured) {\n      for(const pts of R.facets) poly2(get("roof"),pts,P=>roofZ(P,R.measured,p.top),P=>[P[0]/10,P[1]/10]);\n      cur.col=paint;\n    } else if (R.form === "gable" || R.form === "hip") {');
+      code='import {landmarkOrnament} from "../../../arlington/pilot/center/landmarks.mjs";\nimport {roofZ} from "../../../arlington/pilot/geometry.mjs";\n'+code;
+      patch('if (R.form === "gable" || R.form === "hip") {','if (R.curated) {\n      for(const facet of R.curated) tri(get("roof"),facet,facet.map(P=>[P[0]/10,P[1]/10]));\n      cur.col=paint;\n    } else if (R.measured) {\n      for(const pts of R.facets) poly2(get("roof"),pts,P=>roofZ(P,R.measured,p.top),P=>[P[0]/10,P[1]/10]);\n      cur.col=paint;\n    } else if (R.form === "gable" || R.form === "hip") {');
+      patch('    // ---- roofs ----', `    landmarkOrnament(p,{
+      prism:(w,u0,u1,z0,z1,d,color)=>{cur.col=q.set(color);prism(get("trim"),w,u0,u1,z0,z1,d);cur.col=paint;},
+      face:(pts,color)=>{cur.col=q.set(color);for(let i=1;i<pts.length-1;i++)tri(get("trim"),[pts[0],pts[i],pts[i+1]],[[0,0],[1,0],[1,1]]);cur.col=paint;}
+    });
+    // ---- roofs ----`);
     }
     if(file==='app.mjs'){
       code=code.replace(/^import .*\b(createSound|createReports|medfordLocal)\b.*\n/gm,'');
@@ -48,8 +55,9 @@ const plugin={name:'arlington-city-profile',setup(api){
     }
     if(file==='views.mjs')code=code.replace(/export const VIEWS = \{[\s\S]*?\n\};/,'export const VIEWS = '+views+';');
     if(file==='ui.mjs'){
-      patch('<span class="illus">Illustrated where no record</span><button type="button" id="allSources">Sources</button>', '<span class="illus">Illustrated where no record</span><a href="../pilot/freeman/">Freeman photos © martinlaird / Mapillary · CC BY-SA</a><button type="button" id="allSources">Sources</button>');
-      patch('const illustrated = rec.illustration ?', 'const pilotNote=rec.pilot ? `<p class="small"><strong>Freeman Street photo pilot</strong> · Appearance observed 18 December 2019; two full storeys, attic excluded. <a href="../pilot/freeman/#${encodeURIComponent(rec.struct)}">Photo, roof evidence and comparison ↗</a>. ${rec.pilot.measured_roof ? "Accepted 2021 LiDAR main-roof fit; not a field survey." : "No accepted measured gable; roof pitch remains illustrative."}</p>` : "";\n    const illustrated = rec.illustration ?');
+      patch('<span class="illus">Illustrated where no record</span><button type="button" id="allSources">Sources</button>', '<span class="illus">Illustrated where no record</span><a href="../pilot/center/">Center photos · Commons / Mapillary</a> · <a href="../pilot/freeman/">Freeman photos © martinlaird / Mapillary · CC BY-SA</a><button type="button" id="allSources">Sources</button>');
+      patch('const illustrated = rec.illustration ?', 'const pilotNote=rec.pilot ? `<p class="small"><strong>${esc(rec.pilot.pilot_title)}</strong> · Photo dates: ${esc(rec.pilot.photo_dates.join(", "))}. Principal body: ${rec.pilot.observations.full_storeys} observed full storeys, attic excluded. ${rec.pilot.tower_component ? "Separate front tower: about " + rec.pilot.tower_component.height_ft.toFixed(1) + " ft, estimated from " + rec.pilot.tower_component.points + " sampled 2021 LiDAR roof returns and the OSM projection. Native nave height is retained above. " : ""}${rec.publicAddress ? "Public address: " + esc(rec.publicAddress) + ". " : ""}<a href="../pilot/${rec.pilot.pilot_key}/#${encodeURIComponent(rec.struct)}">Photo, roof evidence and comparison ↗</a>. ${rec.pilot.measured_roof ? "Accepted 2021 LiDAR main-roof fit; not a field survey." : "No accepted measured gable; roof slopes and landmark proportions remain illustrative."}</p>` : "";\n    const illustrated = rec.illustration ?');
+      patch('const title = rec.address ?', 'const title = rec.landmark ? esc(rec.landmark) : rec.address ?');
       patch('`</dl><dl class="height"><dt>Height</dt><dd>${h}</dd></dl>', '`</dl><dl class="height"><dt>Height</dt><dd>${h}</dd></dl>${pilotNote}');
       code=code.replace('const MAP = "../map/";','const MAP = "../atlas.html";');
       code=code.replace(/    \$\("#sources"\)\.insertAdjacentHTML\("beforeend", " · Sound effects:[\s\S]*?sound sources and licence<\/a>`\);/,'');
@@ -60,8 +68,8 @@ const plugin={name:'arlington-city-profile',setup(api){
       code=code.replace('Outline: MassGIS Building Structures.','Outline: MassGIS or Town of Arlington GIS, identified in the source catalogue.');
     }
     if(file==='geo.mjs'){
-      patch('return {mode, city, ...view};','return {mode, city, ...view, pilot: ["off","freeman"].includes(q.get("pilot")) ? q.get("pilot") : null};');
-      patch('export function writeState(s) {\n  const q = new URLSearchParams();','export function writeState(s) {\n  const q = new URLSearchParams();\n  if (["off","freeman"].includes(s.pilot)) q.set("pilot",s.pilot);');
+      patch('return {mode, city, ...view};','return {mode, city, ...view, pilot: ["off","freeman","center"].includes(q.get("pilot")) ? q.get("pilot") : null};');
+      patch('export function writeState(s) {\n  const q = new URLSearchParams();','export function writeState(s) {\n  const q = new URLSearchParams();\n  if (["off","freeman","center"].includes(s.pilot)) q.set("pilot",s.pilot);');
       code=code.replace('name, kind, dbh: dbh >= 0','name, kind, height: Number(t[col("Height")]) || null, dbh: dbh >= 0');
     }
     if(file==='green-plan.mjs'){
@@ -94,7 +102,7 @@ let html=read('medford/walk/index.html').replaceAll('Medford','Arlington').repla
   .replace('<h3>Transit</h3>','').replace('<h3>Civic reports</h3>','')
   .replace('A height comes from the Town of Arlington GIS <code>HEIGHT</code> field and is shown only where the City set is on.','Heights use the retained USGS LiDAR estimates and normalized Arlington TopHeight minus BaseElev. The per-record basis appears in its card.')
   .replace('City of Arlington layers','Arlington heights & trees')
-  .replace('<p id="sources" class="small"></p>','<p><a href="../pilot/freeman/">Freeman Street · 20-house photo pilot ↗</a></p><p id="sources" class="small"></p>')
+  .replace('<p id="sources" class="small"></p>','<p><a href="../pilot/center/">Arlington Center · photo evidence ↗</a> · <a href="../pilot/freeman/">Freeman Street · 20-house photo pilot ↗</a></p><p id="sources" class="small"></p>')
   .replace('</head>','<style>#departures,#live-label,#live-note,#reportsButton,#reportsButton+p{display:none!important}#searchbox:focus-within{z-index:4}</style></head>');
 writeFileSync(resolve(output,'arlington/walk/index.html'),html);
 cpSync(resolve(root,'medford/walk/walk.css'),resolve(output,'arlington/walk/walk.css'));
@@ -104,6 +112,11 @@ mkdirSync(resolve(output,'arlington/pilot/freeman'),{recursive:true});
 writeFileSync(resolve(output,'arlington/pilot/freeman/index.html'),pilotPage(pilot));
 for(const [source,name] of [['freeman-before.png','comparison-before.png'],['freeman-after.png','comparison-after.png']])
   cpSync(resolve(root,'docs/arlington',source),resolve(output,'arlington/pilot/freeman',name));
+const center=JSON.parse(read('data/arlington/pilot/center/catalogue.json'));
+mkdirSync(resolve(output,'arlington/pilot/center'),{recursive:true});
+writeFileSync(resolve(output,'arlington/pilot/center/index.html'),centerPage(center));
+for(const [source,name] of [['center-before.png','comparison-before.png'],['center-after.png','comparison-after.png'],['center-church.png','church-view.png'],['center-town-hall.png','town-hall-view.png']])
+  cpSync(resolve(root,'docs/arlington',source),resolve(output,'arlington/pilot/center',name));
 const walkManifest=JSON.parse(read('data/arlington/walk/manifest.json'));
 const pilotView=JSON.parse(views)['freeman-pilot'];
 walkManifest.places.push({key:'freeman-pilot',name:'Freeman Street · photo pilot',point:[Math.round(pilotView.x*10),Math.round(pilotView.y*10)],source:'../pilot/freeman/'});

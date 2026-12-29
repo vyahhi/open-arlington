@@ -24,7 +24,7 @@ const plugin={name:'arlington-city-profile',setup(api){
   api.onLoad({filter:/medford[\/]walk[\/]src[\/].*\.mjs$/},args=>{
     let code=readFileSync(args.path,'utf8');const file=args.path.split('/').at(-1);
     if(file==='sound.mjs')throw Error('Audio is not part of the Arlington build');
-    const patch=(from,to)=>{if(!code.includes(from))throw Error('Upstream pilot hook changed: '+file+' '+from.slice(0,65));code=code.replace(from,to);};
+    const patch=(from,to)=>{if(!from||!code.includes(from))throw Error('Upstream pilot hook changed: '+file+' '+from.slice(0,65));code=code.replace(from,to);};
     if(file==='fronts.mjs'){
       code='import {mappedDoorReplacesInferred} from "../../../arlington/openings/profile.mjs";\n'+code;
       code='import {streetSegments,segmentProfile} from "../../../arlington/streets/profile.mjs";\nimport {businessInfo,businessClass} from "../../../arlington/businesses/profile.mjs";\nimport {assessorPorch} from "../../../arlington/assessor/profile.mjs";\nimport {pilotForRow,pilotLook,pilotSegments} from "../../../arlington/pilot/profile.mjs";\n'+code;
@@ -139,9 +139,12 @@ const plugin={name:'arlington-city-profile',setup(api){
       patch('  // Lit at dusk: a glow on the lens', '  if(!heads.length)return label(group,LIFE_ILLUSTRATIONS.lamps);\n  // Lit at dusk: a glow on the lens');
     }
     if(file==='search.mjs'){
-      code='import {businessSearchRows} from "../../../arlington/businesses/profile.mjs";\n'+code;
-      patch('export function createSearch(ctx) {','export function createSearch(ctx) {\n  const businesses=businessSearchRows(norm);');
-      patch('return [...head, ...rank(addresses || [], q, limit - head.length)].slice(0, limit);','const biz=numbered?[]:rank(businesses,q,limit);\n    return [...biz,...head.filter(it=>!biz.some(b=>b.key===it.key)), ...rank(addresses || [], q, limit)].slice(0, limit);');
+      code='import {normalize,rank} from "../../../arlington/search/matching.mjs";\nimport {placeSearchRows} from "../../../arlington/search/places.mjs";\nimport {businessSearchRows} from "../../../arlington/businesses/profile.mjs";\n'+code;
+      patch(code.slice(code.indexOf('const ABBR ='),code.indexOf('async function getJSON')), 'export const norm=normalize;\n\n');
+      patch(code.slice(code.indexOf('export function rank('),code.indexOf('export function createSearch(')), 'export {rank};\n\n');
+      patch('export function createSearch(ctx) {','export function createSearch(ctx) {\n  const businesses=businessSearchRows(norm),landmarks=placeSearchRows();');
+      patch('const head = numbered ? [] : [...rank(places(), q, 3), ...rank(streets, q, 5)];\n    return [...head, ...rank(addresses || [], q, limit - head.length)].slice(0, limit);',
+        'return rank(numbered?addresses||[]:[...landmarks,...places(),...businesses,...streets,...(addresses||[])],q,limit);');
     }
     if(file==='shell.mjs'){
       code='import {landmarkOrnament} from "../../../arlington/pilot/center/landmarks.mjs";\nimport {roofZ} from "../../../arlington/pilot/geometry.mjs";\n'+code;
@@ -177,6 +180,7 @@ const plugin={name:'arlington-city-profile',setup(api){
       patch('${businessEvidence(rec,esc)}','${businessEvidence(rec,esc)}${rec.streetEvidence?`<p class="small">Entrance side inferred from the assessor address street: ${esc(rec.streetEvidence.matched_street)}. Door and porch positions remain illustrative.</p>`:""}');
       patch('${businessEvidence(rec,esc)}','${businessEvidence(rec,esc)}${openingsEvidence(rec,esc)}');
       patch('      if (it.kind === "Address") {','      if(it.kind==="Business"){state.place=null;mv().goTo(it.x,it.y,it.heading||0);showInfo(businessCard(it.business,esc));}\n      else if (it.kind === "Address") {');
+      patch('        mv().goPlace(it.x, it.y, 0);','        if(it.landmark){state.place=null;mv().goAddress(it.x,it.y);}else mv().goPlace(it.x, it.y, 0);');
       patch('${it.kind}</small>', '${it.kind}${it.detail?" · "+esc(it.detail):""}</small>');
       patch('key === m.start.place ? m.start.heading_deg || 0 : 0','key === m.start.place ? m.start.heading_deg || 0 : p.heading_deg || 0');
       code=code.replace('No Medford street, place or address matches.','No Medford street, place, business or address matches.');
@@ -186,7 +190,7 @@ const plugin={name:'arlington-city-profile',setup(api){
       code=code.replace('Structure · MassGIS records','Structure · Arlington / MassGIS records');
       code=code.replace('"Transit: MBTA, approximate",','"Transit is not loaded in this Arlington snapshot",');
       patch('$("#sources").textContent = "Sources: " + all.join(" · ");','$("#sources").textContent = "Sources: " + all.join(" · ");\n    $("#sources").insertAdjacentHTML("beforeend",` · <a href="../../data/arlington/businesses/LICENSE.txt">Business data: OSM / Overture · sources and licences</a>`);');
-      patch('Business data: OSM / Overture · sources and licences</a>','Business data: OSM / Overture · sources and licences</a> · <a href="../../data/arlington/streets/NOTICE.txt">Town streets / poles · methods and terms</a>');
+      patch('Business data: OSM / Overture · sources and licences</a>','Business data: OSM / Overture · sources and licences</a> · <a href="../../data/arlington/search/NOTICE.txt">Public places: OpenStreetMap</a> · <a href="../../data/arlington/streets/NOTICE.txt">Town streets / poles · methods and terms</a>');
       patch('Town streets / poles · methods and terms</a>', 'Town streets / poles · methods and terms</a> · <a href="../../data/arlington/environment/NOTICE.txt">Sidewalks, crossings, fences & trees · methods</a>');
       code=code.replace('"Structures, parcels and addresses: MassGIS"','"Structures: MassGIS and Arlington GIS; parcels and addresses: MassGIS"');
       code=code.replace('Outline: MassGIS Building Structures.','Outline: MassGIS or Town of Arlington GIS, identified in the source catalogue.');
@@ -261,14 +265,27 @@ cpSync(resolve(root,'arlington/mark.svg'),resolve(output,'arlington/mark.svg'));
 mkdirSync(resolve(output,'tour/traffic'),{recursive:true});
 for(const asset of ['evsedan24.glb','suv90.glb','fastback24.glb','README.md'])cpSync(resolve(root,'tour/traffic',asset),resolve(output,'tour/traffic',asset));
 const atlasCode=await build({absWorkingDir:root,entryPoints:['viewer/city-atlas.js'],bundle:true,write:false,minify:true,format:'iife',plugins:[{name:'arlington-atlas-labels',setup(api){
-  api.onLoad({filter:/viewer\/city-atlas\.js$/},args=>({loader:'js',contents:readFileSync(args.path,'utf8')
+  api.onLoad({filter:/viewer\/city-atlas\.js$/},args=>{
+    let contents=readFileSync(args.path,'utf8');
+    const patch=(from,to)=>{if(!from||!contents.includes(from))throw Error('Upstream atlas search hook changed');contents=contents.replace(from,to);};
+    contents='import {atlasPlaceEntries} from "../arlington/search/places.mjs";\nimport {normalize,rank} from "../arlington/search/matching.mjs";\n'+contents;
+    patch('let entries = [];','let entries = [], searchable = [];');
+    const end='  B.forEach((b, i) => entries.push([b[1].toUpperCase(), "STRUCT_ID " + b[1], "Structure, row " + b[0], ["b", i]]));';
+    patch(end,end+'\n  entries.push(...atlasPlaceEntries(P));\n  searchable=entries.map(e=>({name:e[1],key:normalize(e[0]),aliases:e[4]||[],entry:e}));');
+    patch(contents.slice(contents.indexOf('  const hits = [];'),contents.indexOf('  for (const [, e] of hits.slice(0, 12))')),
+      '  const hits=rank(searchable,normalize(q),12).map(it=>[0,it.entry]);\n');
+    return {loader:'js',contents:contents
     .replace('Its unit, method and date are not stated and its reuse terms are unconfirmed.','Source dates and methods are retained in the Arlington data notes; heights are approximate.')
     .replaceAll('structures from MassGIS','structures from MassGIS and Arlington GIS')
     .replaceAll('Structure · MassGIS Building Structures','Structure · public GIS catalogue')
-    .replace('`City of ${M.title} GIS: reuse terms unconfirmed`','`USGS · ${M.title} GIS heights`')}));
+    .replace('`City of ${M.title} GIS: reuse terms unconfirmed`','`USGS · ${M.title} GIS heights`')};
+  });
 }}]});
 const atlasHtml=read('viewer/city-atlas.html').replaceAll('@@TITLE@@','Arlington')
   .replace('<a href="./">Arlington home</a> · <a href="map/">Parcel map</a>','<a href="walk/">Arlington Walk</a>')
+  .replace('Find an address, LOC_ID or STRUCT_ID','Find a place, address, LOC_ID or STRUCT_ID')
+  .replace('Search address, LOC_ID or STRUCT_ID','Search place, address, LOC_ID or STRUCT_ID')
+  .replace('<div class="note" id="sources"></div>','<div class="note" id="sources"></div><p class="note">Public-place names and locations: © OpenStreetMap contributors, ODbL. <a href="../data/arlington/search/NOTICE.txt">Attribution</a> · <a href="../data/arlington/search/places.json">Place records</a></p>')
   .replace('@@LICENSE@@',read('node_modules/earcut-atlas/LICENSE'))
   .replace('@@B64@@',readFileSync(resolve(root,'data/arlington/atlas.json.gz')).toString('base64'))
   .replace('@@JS@@',atlasCode.outputFiles[0].text.replaceAll('</script','<\\/script'));

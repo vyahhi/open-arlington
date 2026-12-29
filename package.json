@@ -11,6 +11,7 @@
     "data": ".venv/bin/python arlington/build_data.py && .venv/bin/python arlington/pilot/build_pilot.py && .venv/bin/python arlington/pilot/center/build_catalogue.py",
     "pilot:data": ".venv/bin/python arlington/pilot/build_pilot.py && .venv/bin/python arlington/pilot/center/build_catalogue.py",
     "business:data": ".venv/bin/python arlington/businesses/assemble.py",
+    "search:data": ".venv/bin/python arlington/search/assemble.py",
     "streets:data": ".venv/bin/python arlington/streets/assemble.py && node arlington/streets/audit.mjs",
     "openings:data": ".venv/bin/python arlington/openings/assemble.py && node arlington/openings/audit.mjs",
     "center:measure": ".venv/bin/python arlington/pilot/center/measure_tower.py",

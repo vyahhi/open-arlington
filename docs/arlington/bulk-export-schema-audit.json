@@ -1,0 +1,779 @@
+{
+  "checked_utc": "2026-12-29",
+  "method": "Public service metadata and aggregate record counts only; no taxpayer records acquired.",
+  "services": [
+    {
+      "title": "Parcels with Assessor Info",
+      "url": "https://services2.arcgis.com/s1Sh73K7qtP9JdrG/arcgis/rest/services/Parcels_with_Assessor_Info/FeatureServer/0",
+      "field_count": 59,
+      "record_count": 15747,
+      "exterior_fields": [],
+      "fields": [
+        {
+          "name": "CAMA_ID",
+          "alias": "Assessor Parcel ID"
+        },
+        {
+          "name": "ParcelID",
+          "alias": "GIS Parcel ID"
+        },
+        {
+          "name": "LOC_ID",
+          "alias": "GIS Location ID"
+        },
+        {
+          "name": "GISAcres",
+          "alias": "GIS Acres"
+        },
+        {
+          "name": "GISSqFt",
+          "alias": "GIS SqFt"
+        },
+        {
+          "name": "AssessorURL",
+          "alias": "Assessor URL"
+        },
+        {
+          "name": "LegalAddNum",
+          "alias": "Address Number"
+        },
+        {
+          "name": "RoadName",
+          "alias": "Street Name"
+        },
+        {
+          "name": "UnitNum",
+          "alias": "Unit Number"
+        },
+        {
+          "name": "FullAddress",
+          "alias": "Full Address"
+        },
+        {
+          "name": "ZipCode",
+          "alias": "ZipCode"
+        },
+        {
+          "name": "Address_CSZ",
+          "alias": "City, State, Zip"
+        },
+        {
+          "name": "Owner1",
+          "alias": "Owner1"
+        },
+        {
+          "name": "Owner2",
+          "alias": "Owner2"
+        },
+        {
+          "name": "Owner3",
+          "alias": "Owner3"
+        },
+        {
+          "name": "Owners",
+          "alias": "Owners"
+        },
+        {
+          "name": "M_Addr",
+          "alias": "Mailing Address"
+        },
+        {
+          "name": "M_City",
+          "alias": "Mailing City"
+        },
+        {
+          "name": "M_State",
+          "alias": "Mailing State"
+        },
+        {
+          "name": "M_Zip",
+          "alias": "Mailing Zip Code"
+        },
+        {
+          "name": "M_Addr_CSZ",
+          "alias": "Mailing Address 2"
+        },
+        {
+          "name": "M_Country",
+          "alias": "MAiling Country"
+        },
+        {
+          "name": "ValuationFY",
+          "alias": "Valuation Fiscal Year"
+        },
+        {
+          "name": "BuildValue",
+          "alias": "Building Value"
+        },
+        {
+          "name": "YardValue",
+          "alias": "Yard Item Value"
+        },
+        {
+          "name": "landValue",
+          "alias": "Land Value"
+        },
+        {
+          "name": "CurrentTotal",
+          "alias": "Total Value"
+        },
+        {
+          "name": "CurrentAcres",
+          "alias": "Assessed Acres"
+        },
+        {
+          "name": "GrossArea",
+          "alias": "Building Gross Area (sqft)"
+        },
+        {
+          "name": "FinishedArea",
+          "alias": "Building Finished Area (sqft)"
+        },
+        {
+          "name": "SaleDate",
+          "alias": "Last Sale Date"
+        },
+        {
+          "name": "SalePrice",
+          "alias": "Last Sale Price"
+        },
+        {
+          "name": "Z_Code",
+          "alias": "Zoning Code"
+        },
+        {
+          "name": "Z_Desc",
+          "alias": "Zoning Description"
+        },
+        {
+          "name": "YearBuilt",
+          "alias": "Year Built"
+        },
+        {
+          "name": "RenoYear",
+          "alias": "Last Renovation Year"
+        },
+        {
+          "name": "LUC",
+          "alias": "Landuse Code"
+        },
+        {
+          "name": "LUC_Desc",
+          "alias": "Landuse Description"
+        },
+        {
+          "name": "StoryHgt",
+          "alias": "Story Height"
+        },
+        {
+          "name": "NumUnits",
+          "alias": "Number of Units"
+        },
+        {
+          "name": "HeatFuel",
+          "alias": "Heating Fuel"
+        },
+        {
+          "name": "HeatType",
+          "alias": "Heating Type"
+        },
+        {
+          "name": "PctHeated",
+          "alias": "Percent Heated"
+        },
+        {
+          "name": "PctAC",
+          "alias": "Percent Air Conditioned"
+        },
+        {
+          "name": "FullBath",
+          "alias": "Full Bath"
+        },
+        {
+          "name": "HalfBath",
+          "alias": "Half Bath"
+        },
+        {
+          "name": "Kitchens",
+          "alias": "Kitchen"
+        },
+        {
+          "name": "FirePlaces",
+          "alias": "FirePlace"
+        },
+        {
+          "name": "WoodStove",
+          "alias": "Wood Stove"
+        },
+        {
+          "name": "SolarHotWater",
+          "alias": "Solar Hot Water"
+        },
+        {
+          "name": "CentralVac",
+          "alias": "Central Vacuum"
+        },
+        {
+          "name": "NumRoom",
+          "alias": "Number of Rooms"
+        },
+        {
+          "name": "NumBedroom",
+          "alias": "Number of Bedrooms"
+        },
+        {
+          "name": "LegalRef",
+          "alias": "Legal Reference (Book-Page)"
+        },
+        {
+          "name": "BuildingType",
+          "alias": "Building Type"
+        },
+        {
+          "name": "DateLastPulled",
+          "alias": "Assessor Data Last Pulled"
+        },
+        {
+          "name": "OBJECTID",
+          "alias": "OBJECTID"
+        },
+        {
+          "name": "Shape__Area",
+          "alias": "Shape__Area"
+        },
+        {
+          "name": "Shape__Length",
+          "alias": "Shape__Length"
+        }
+      ]
+    },
+    {
+      "title": "Parcels with CAMA",
+      "url": "https://services2.arcgis.com/s1Sh73K7qtP9JdrG/arcgis/rest/services/Parcels%20with%20CAMA/FeatureServer/0",
+      "field_count": 42,
+      "record_count": 12644,
+      "exterior_fields": [],
+      "fields": [
+        {
+          "name": "OBJECTID",
+          "alias": "OBJECTID"
+        },
+        {
+          "name": "MAP_PAR_ID",
+          "alias": "Parcel ID"
+        },
+        {
+          "name": "LOC_ID",
+          "alias": "LOC ID"
+        },
+        {
+          "name": "POLY_TYPE",
+          "alias": "Parcel Type"
+        },
+        {
+          "name": "AreaAcres",
+          "alias": "Area in Acres"
+        },
+        {
+          "name": "AreaSqFt",
+          "alias": "Area in Square Feet"
+        },
+        {
+          "name": "Short_id",
+          "alias": "Short Parcel ID"
+        },
+        {
+          "name": "created_user",
+          "alias": "Created By"
+        },
+        {
+          "name": "created_date",
+          "alias": "Created On"
+        },
+        {
+          "name": "last_edited_user",
+          "alias": "Modified By"
+        },
+        {
+          "name": "last_edited_date",
+          "alias": "Modifed On"
+        },
+        {
+          "name": "ParcelStatus",
+          "alias": "Parcel Status"
+        },
+        {
+          "name": "CreationDate",
+          "alias": "CreationDate"
+        },
+        {
+          "name": "Creator",
+          "alias": "Creator"
+        },
+        {
+          "name": "EditDate",
+          "alias": "EditDate"
+        },
+        {
+          "name": "Editor",
+          "alias": "Editor"
+        },
+        {
+          "name": "GlobalID",
+          "alias": "GlobalID"
+        },
+        {
+          "name": "currentassessyear",
+          "alias": "currentassessyear"
+        },
+        {
+          "name": "CAMA_ID",
+          "alias": "CAMA_ID"
+        },
+        {
+          "name": "locunit",
+          "alias": "locunit"
+        },
+        {
+          "name": "street_num",
+          "alias": "street_num"
+        },
+        {
+          "name": "street",
+          "alias": "street"
+        },
+        {
+          "name": "fullstreet",
+          "alias": "fullstreet"
+        },
+        {
+          "name": "loccity",
+          "alias": "loccity"
+        },
+        {
+          "name": "locationzip",
+          "alias": "locationzip"
+        },
+        {
+          "name": "Owners",
+          "alias": "Owners"
+        },
+        {
+          "name": "m_addr_full",
+          "alias": "m_addr_full"
+        },
+        {
+          "name": "m_city",
+          "alias": "m_city"
+        },
+        {
+          "name": "m_state",
+          "alias": "m_state"
+        },
+        {
+          "name": "m_zip",
+          "alias": "m_zip"
+        },
+        {
+          "name": "m_country",
+          "alias": "m_country"
+        },
+        {
+          "name": "luc",
+          "alias": "luc"
+        },
+        {
+          "name": "lotacres",
+          "alias": "lotacres"
+        },
+        {
+          "name": "leg_ref",
+          "alias": "leg_ref"
+        },
+        {
+          "name": "zoningcode",
+          "alias": "zoningcode"
+        },
+        {
+          "name": "yearblt",
+          "alias": "yearblt"
+        },
+        {
+          "name": "BuildingType",
+          "alias": "BuildingType"
+        },
+        {
+          "name": "CreationDate_1",
+          "alias": "CreationDate 1"
+        },
+        {
+          "name": "Creator_1",
+          "alias": "Creator 1"
+        },
+        {
+          "name": "EditDate_1",
+          "alias": "EditDate 1"
+        },
+        {
+          "name": "Editor_1",
+          "alias": "Editor 1"
+        },
+        {
+          "name": "GlobalID_1",
+          "alias": "GlobalID 1"
+        }
+      ]
+    },
+    {
+      "title": "Parcels with Site Addresses",
+      "url": "https://services2.arcgis.com/s1Sh73K7qtP9JdrG/arcgis/rest/services/Arlington_Parcels_with_Current_Site_Address_%28view%29/FeatureServer/1",
+      "field_count": 30,
+      "record_count": 21620,
+      "exterior_fields": [],
+      "fields": [
+        {
+          "name": "OBJECTID_1",
+          "alias": "OBJECTID"
+        },
+        {
+          "name": "POLY_TYPE",
+          "alias": "Parcel Type"
+        },
+        {
+          "name": "AreaAcres",
+          "alias": "Area in Acres"
+        },
+        {
+          "name": "AreaSqFt",
+          "alias": "Area in Square Feet"
+        },
+        {
+          "name": "Short_id",
+          "alias": "Short Parcel ID"
+        },
+        {
+          "name": "ParcelStatus",
+          "alias": "Parcel Status"
+        },
+        {
+          "name": "siteaddid",
+          "alias": "Site Address ID"
+        },
+        {
+          "name": "addrptid",
+          "alias": "Address Point ID"
+        },
+        {
+          "name": "cama_id",
+          "alias": "Assessor CAMA ID"
+        },
+        {
+          "name": "parcel_id",
+          "alias": "Spatial Parcel ID"
+        },
+        {
+          "name": "loc_id_1",
+          "alias": "Location ID"
+        },
+        {
+          "name": "AddrNum",
+          "alias": "Address Number"
+        },
+        {
+          "name": "AddrNumSuf",
+          "alias": "Address Number Suffix"
+        },
+        {
+          "name": "FullAddNum",
+          "alias": "Full Address Number"
+        },
+        {
+          "name": "AddRange",
+          "alias": "Address Range"
+        },
+        {
+          "name": "UnitType",
+          "alias": "Address Unit Type"
+        },
+        {
+          "name": "UnitNum",
+          "alias": "Address Unit Number"
+        },
+        {
+          "name": "AltType",
+          "alias": "Alternate Address Unit Type"
+        },
+        {
+          "name": "AltNum",
+          "alias": "Alternate Address Unit Number"
+        },
+        {
+          "name": "DisplayNum",
+          "alias": "Address Number Display"
+        },
+        {
+          "name": "RoadName",
+          "alias": "Road Name"
+        },
+        {
+          "name": "FullAddr",
+          "alias": "Full Address"
+        },
+        {
+          "name": "ZipCode",
+          "alias": "Zip Code"
+        },
+        {
+          "name": "PlaceName",
+          "alias": "Place Name"
+        },
+        {
+          "name": "Town",
+          "alias": "Municipality"
+        },
+        {
+          "name": "State",
+          "alias": "State Abbreviation"
+        },
+        {
+          "name": "luc",
+          "alias": "Landuse Code"
+        },
+        {
+          "name": "AddrStatus",
+          "alias": "Address Status"
+        },
+        {
+          "name": "GlobalID",
+          "alias": "GlobalID"
+        },
+        {
+          "name": "Shape__Area",
+          "alias": "Shape__Area"
+        }
+      ]
+    },
+    {
+      "title": "Residential Units Per Parcel - Assessor 2021",
+      "url": "https://services2.arcgis.com/s1Sh73K7qtP9JdrG/arcgis/rest/services/Residential_Units_Per_Parcel___Assessor_2021/FeatureServer/0",
+      "field_count": 26,
+      "record_count": 11859,
+      "exterior_fields": [],
+      "fields": [
+        {
+          "name": "OBJECTID_1",
+          "alias": "OBJECTID_1"
+        },
+        {
+          "name": "MAP_PAR_ID",
+          "alias": "MAP_PAR_ID"
+        },
+        {
+          "name": "LOC_ID",
+          "alias": "LOC_ID"
+        },
+        {
+          "name": "POLY_TYPE",
+          "alias": "POLY_TYPE"
+        },
+        {
+          "name": "MAP_NO",
+          "alias": "MAP_NO"
+        },
+        {
+          "name": "SOURCE",
+          "alias": "SOURCE"
+        },
+        {
+          "name": "PLAN_ID",
+          "alias": "PLAN_ID"
+        },
+        {
+          "name": "LAST_EDIT",
+          "alias": "LAST_EDIT"
+        },
+        {
+          "name": "BND_CHK",
+          "alias": "BND_CHK"
+        },
+        {
+          "name": "NO_MATCH",
+          "alias": "NO_MATCH"
+        },
+        {
+          "name": "TOWN_ID",
+          "alias": "TOWN_ID"
+        },
+        {
+          "name": "zoning",
+          "alias": "zoning"
+        },
+        {
+          "name": "acres",
+          "alias": "acres"
+        },
+        {
+          "name": "sq_feet",
+          "alias": "sq_feet"
+        },
+        {
+          "name": "short_id",
+          "alias": "short_id"
+        },
+        {
+          "name": "map",
+          "alias": "map"
+        },
+        {
+          "name": "block",
+          "alias": "block"
+        },
+        {
+          "name": "lot",
+          "alias": "lot"
+        },
+        {
+          "name": "OBJECTID",
+          "alias": "OBJECTID"
+        },
+        {
+          "name": "gis_link",
+          "alias": "gis_link"
+        },
+        {
+          "name": "Cnt_gis_link",
+          "alias": "Count_gis_link"
+        },
+        {
+          "name": "First_ADDRESS",
+          "alias": "First_ADDRESS"
+        },
+        {
+          "name": "Min_LUC",
+          "alias": "Minimum_LUC"
+        },
+        {
+          "name": "Sum_Units",
+          "alias": "Sum_Units"
+        },
+        {
+          "name": "Shape__Area",
+          "alias": "Shape__Area"
+        },
+        {
+          "name": "Shape__Length",
+          "alias": "Shape__Length"
+        }
+      ]
+    },
+    {
+      "title": "Historic Commission Inventory",
+      "url": "https://services2.arcgis.com/s1Sh73K7qtP9JdrG/arcgis/rest/services/Historic_Commission_Inventory_view/FeatureServer/0",
+      "field_count": 25,
+      "record_count": 1226,
+      "exterior_fields": [],
+      "fields": [
+        {
+          "name": "OBJECTID",
+          "alias": "OBJECTID"
+        },
+        {
+          "name": "addrptid",
+          "alias": "Address Point ID"
+        },
+        {
+          "name": "parcel_id",
+          "alias": "Spatial Parcel ID"
+        },
+        {
+          "name": "MHC_id",
+          "alias": "MHC Unique ID"
+        },
+        {
+          "name": "FullAddNum",
+          "alias": "Address Number"
+        },
+        {
+          "name": "RoadName",
+          "alias": "Road Name"
+        },
+        {
+          "name": "FullAddr",
+          "alias": "Full Address"
+        },
+        {
+          "name": "HDistrict",
+          "alias": "Historic District"
+        },
+        {
+          "name": "Type",
+          "alias": "Resource Type"
+        },
+        {
+          "name": "Designated",
+          "alias": "Legal Historic Designation"
+        },
+        {
+          "name": "D_Date",
+          "alias": "Designation Date"
+        },
+        {
+          "name": "Hist_Name",
+          "alias": "Historic Name"
+        },
+        {
+          "name": "Comm_Name",
+          "alias": "Common Name"
+        },
+        {
+          "name": "Cnstr_Date",
+          "alias": "ConstructionDate"
+        },
+        {
+          "name": "Architect",
+          "alias": "Architectural Style"
+        },
+        {
+          "name": "Maker",
+          "alias": "Architect/Designer"
+        },
+        {
+          "name": "UseType",
+          "alias": "Use Type"
+        },
+        {
+          "name": "Significan",
+          "alias": "Significance"
+        },
+        {
+          "name": "isDemoed",
+          "alias": "Is Demolished (Y/N)"
+        },
+        {
+          "name": "Notes",
+          "alias": "Notes"
+        },
+        {
+          "name": "created_user",
+          "alias": "created_user"
+        },
+        {
+          "name": "created_date",
+          "alias": "created_date"
+        },
+        {
+          "name": "last_edited_user",
+          "alias": "last_edited_user"
+        },
+        {
+          "name": "last_edited_date",
+          "alias": "last_edited_date"
+        },
+        {
+          "name": "GlobalID",
+          "alias": "GlobalID"
+        }
+      ]
+    }
+  ]
+}

@@ -38,6 +38,7 @@ const TRAIL = 9;                 // ft: the walked point trails the centreline, 
 const AHEAD = 38;                // ft: Walk looks at the route this far on
 const CAR_GAP = 2;               // ft: held keys walk round a parked car's body this far off it (life.mjs parkedAround)
 const GAP = 11;                  // ft: held keys stop this far from a wall (clear of a stoop's steps and railings; nearer, a window fills the view)
+const NEAR = 4;                  // ft: on a sidewalk narrower than GAP, held keys still walk along the shopfronts this far off them
 const SIDE = 2.5;                // ft: the walked point keeps within this of the centreline, side to side (round a corner it no longer cuts to the kerb)
 const KEEP = 8;                  // ft: walking a main street on a phone, the eye keeps this far right of the centreline
 const ROOF = {range: 260, angle: 38 * RAD, near: 110, far: 750, low: 16 * RAD, high: 80 * RAD}; // the Rooftops view, as in Cambridge
@@ -405,11 +406,12 @@ export function createMovement(ctx) {
   const ROAM_BENDS = [0];
   for (let t = 0.1; t < 1.41; t += 0.1) ROAM_BENDS.push(t, -t);
   // How crowded a point is: of 12 points GAP feet round it, how many fall inside a structure.
-  function crowd(walls, x, y) {
+  function ring(walls, x, y, r) {
     let c = 0;
-    for (let k = 0; k < 12; k++) if (walls.inside(x + GAP * Math.sin(k * Math.PI / 6), y + GAP * Math.cos(k * Math.PI / 6))) c++;
+    for (let k = 0; k < 12; k++) if (walls.inside(x + r * Math.sin(k * Math.PI / 6), y + r * Math.cos(k * Math.PI / 6))) c++;
     return c;
   }
+  const crowd = (walls, x, y) => ring(walls, x, y, GAP);
   // Free movement relative to the view, sliding along walls. viewer/roam.mjs keeps the eye 2 ft off a
   // footprint, flush with a shop sign; here a move that would bring a wall nearer than GAP feet bends
   // along it (up to 80 degrees off) or stops, so the walker halts with the façade in view.
@@ -421,13 +423,13 @@ export function createMovement(ctx) {
     const life = ctx.get("life"), cars = life && life.parkedAround ? life.parkedAround(...from) : [];
     const gap = p => cars.reduce((g, car) => Math.min(g, bodyGap(car, p[0], p[1])), Infinity);
     const g0 = gap(from);
-    let next = null;
+    let next = null, beside = null;
     // The smallest bend that works, in steps of about 6 degrees, at the full pace: coarse bends taken at
     // a reduced pace made a walker held against a slanting façade swing 29 degrees and slow down every
     // few frames, which reads as jitter with the wall a few feet away.
     for (const t of ROAM_BENDS) {
-      const c = Math.cos(t), s = Math.sin(t);
-      const p = w.move(...from, (dir[0] * c + dir[1] * s) * feet, (dir[1] * c - dir[0] * s) * feet);
+      const c = Math.cos(t), s = Math.sin(t), bx = dir[0] * c + dir[1] * s, by = dir[1] * c - dir[0] * s;
+      const p = w.move(...from, bx * feet, by * feet);
       if (Math.hypot(p[0] - from[0], p[1] - from[1]) < 1e-4) continue;
       if (cars.length) {
         const g = gap(p);
@@ -437,7 +439,16 @@ export function createMovement(ctx) {
         next = p;
         break;
       }
+      // A sidewalk narrower than GAP: the shopfront beside the walker comes nearer than GAP whichever
+      // way they step, so the crowd count rises with every step along it. Walking past is still fine
+      // when nothing stands ahead: keep the smallest such bend in case no bend keeps the count down.
+      const n = Math.hypot(bx, by) || 1, l = Math.hypot(dir[0], dir[1]) || 1;
+      if (!beside && (bx * dir[0] + by * dir[1]) / (n * l) > 0.7 &&
+          !w.inside(p[0] + bx / n * GAP, p[1] + by / n * GAP) && !w.inside(p[0] + bx / n * GAP / 2, p[1] + by / n * GAP / 2) &&
+          ring(w, ...p, NEAR) === 0)
+        beside = p;
     }
+    if (!next) next = beside;
     if (!next) return;
     const n = nav();
     if (n) {

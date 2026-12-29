@@ -1,5 +1,6 @@
 // Build the actual OpenMedford application for Arlington. The upstream renderer
-// modules stay unchanged on disk; this narrow build adapter supplies city values.
+// modules retain the fork, with selected source backports in upstream-updates.json;
+// this narrow build adapter supplies city values.
 import {build} from 'esbuild';
 import {readFileSync,writeFileSync,mkdirSync,cpSync,rmSync} from 'node:fs';
 import {resolve,relative} from 'node:path';
@@ -9,6 +10,7 @@ import {centerPage} from './pilot/center/page.mjs';
 import {accuracyPage} from './accuracy/page.mjs';
 const root=resolve(import.meta.dirname,'..');
 const city=JSON.parse(execFileSync('python3',['-m','cities._export','--city','arlington'],{cwd:root,encoding:'utf8'}));
+const upstreamUpdates=JSON.parse(readFileSync(resolve(root,'arlington/upstream-updates.json'),'utf8'));
 if(!city.streetscape||city.grid.crs!=='EPSG:2249')throw Error('Arlington street profile missing or unsupported grid');
 const read=p=>readFileSync(resolve(root,p),'utf8');
 const dataVersion=createHash('sha256').update(read('data/arlington/walk/manifest.json')).update(readFileSync(resolve(root,'data/arlington/environment/canopy.json.gz'))).digest('hex').slice(0,12);
@@ -171,6 +173,9 @@ const plugin={name:'arlington-city-profile',setup(api){
       code='import {openingsEvidence} from "../../../arlington/openings/profile.mjs";\n'+code;
       code='import {installInspectorLayout} from "../../../arlington/inspector-layout.mjs";\nimport {businessEvidence,businessCard} from "../../../arlington/businesses/profile.mjs";\nimport {assessorEvidence} from "../../../arlington/assessor/profile.mjs";\nimport {pilotEvidence} from "../../../arlington/pilot/evidence.mjs";\n'+code;
       patch('  function wire() {','  function wire() {\n    installInspectorLayout();');
+      // Arlington has no sound control; keep the upstream sheet's remaining
+      // controls as the same DOM nodes on phones and wide screens.
+      patch('["#camView", "#style", "#lightBar", "#sfx"]','["#camView", "#style", "#lightBar"]');
       patch('<span class="illus">Illustrated where no record</span><button type="button" id="allSources">Sources</button>', '<span class="illus">Illustrated where no record</span><a href="../pilot/center/">Center photos · Commons / Mapillary</a> · <a href="../../data/arlington/pilot/freeman/LICENSE.txt">Photos © martinlaird / Mapillary · CC BY-SA</a><button type="button" id="allSources">Sources</button>');
       patch('const illustrated = rec.illustration ?', 'const roofNote=rec.roofEvidence ? `<p class="small"><strong>LiDAR-fitted main roof</strong> · ${rec.roofEvidence.source_year}, ${rec.roofEvidence.points} sampled roof returns. ${rec.roofEvidence.floor_model ? rec.roofEvidence.floor_model.levels + " full-storey lines inferred / assessor-compatible; not photo-observed. " : ""}<a href="../accuracy/">Town-wide coverage and review flags ↗</a>. Original footprint and source height retained; exact roof details remain approximate.</p>` : "";\n    const pilotNote=pilotEvidence(rec,esc);\n    const illustrated = rec.illustration ?');
       patch('const title = rec.address ?', 'const title = rec.landmark ? esc(rec.landmark) : rec.address ?');
@@ -229,8 +234,10 @@ const output=resolve(root,'dist');rmSync(output,{recursive:true,force:true});mkd
 const license=[['OpenMedford / Open Cambridge','LICENSE'],['Three.js','viewer/THREE-LICENSE'],['Earcut','viewer/EARCUT-LICENSE'],['Boston Drive cloud shaders','viewer/BOSTON-DRIVE-LICENSE']].map(([n,p])=>n+'\n'+read(p)).join('\n\n');
 const result=await build({absWorkingDir:root,entryPoints:['medford/walk/src/app.mjs'],bundle:true,write:false,minify:true,format:'iife',platform:'browser',target:'es2022',metafile:true,plugins:[plugin],banner:{js:'/*! '+license.replaceAll('*/','* /')+' */'}});
 const js=result.outputFiles[0].text;const hash=createHash('sha256').update(js).digest('hex').slice(0,12);
+const cssHash=createHash('sha256').update(read('medford/walk/walk.css')).digest('hex').slice(0,12);
 writeFileSync(resolve(output,'arlington/walk/app.js'),js);
 let html=read('medford/walk/index.html').replaceAll('Medford','Arlington').replaceAll('medford','arlington').replaceAll('City of Arlington','Town of Arlington')
+  .replace('href="walk.css"','href="walk.css?v='+cssHash+'"')
   .replaceAll('Search a street, place or address','Search a business, street, place or address')
   .replace(/https:\/\/openarlington\.org\/arlington\/walk\//g,'https://vyahhi.github.io/open-arlington/arlington/walk/')
   .replace(/^<meta[^>]*(?:og:image|twitter:image)[^>]*>\n/gm,'')
@@ -299,5 +306,5 @@ location.replace(target);
 </script></html>`);
 writeFileSync(resolve(output,'arlington/README.md'),read('docs/arlington/data-and-methods.md'));
 writeFileSync(resolve(output,'arlington/walk/README.md'),read('docs/arlington/data-and-methods.md'));
-writeFileSync(resolve(output,'build-provenance.json'),JSON.stringify({upstream:'https://github.com/natea/OpenMedford',commit:'ea11a70fa5941bbb8d761645ad777114b2d0620e',entry:'medford/walk/src/app.mjs',profile:{registry:'cities/arlington.py',name:city.name,grid:city.grid},dataVersion,inputs:Object.keys(result.metafile.inputs).sort(),cityAdapters:transforms.sort(),sha256:hash},null,2));
+writeFileSync(resolve(output,'build-provenance.json'),JSON.stringify({upstream:'https://github.com/natea/OpenMedford',commit:'ea11a70fa5941bbb8d761645ad777114b2d0620e',upstreamUpdates,entry:'medford/walk/src/app.mjs',profile:{registry:'cities/arlington.py',name:city.name,grid:city.grid},dataVersion,inputs:Object.keys(result.metafile.inputs).sort(),cityAdapters:transforms.sort(),sha256:hash},null,2));
 console.log('Built OpenMedford renderer for Arlington: '+js.length+' bytes, '+Object.keys(result.metafile.inputs).length+' bundled modules');

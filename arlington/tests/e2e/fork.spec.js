@@ -1,4 +1,5 @@
 import {test,expect} from '@playwright/test';
+import {chooseControl} from './controls.js';
 async function ready(page){await page.waitForFunction(()=>window.arlingtonWalk?.ready&&window.arlingtonWalk.stats().settled&&!window.arlingtonWalk.covered);await expect(page.locator('#cover')).toBeHidden();await expect(page.locator('#hold')).toHaveCount(0);}
 
 test('upstream street renderer loads Arlington, walks, restores a view and switches drawing modes',async({page},info)=>{
@@ -11,9 +12,9 @@ test('upstream street renderer loads Arlington, walks, restores a view and switc
   const after=await page.evaluate(()=>({x:arlingtonWalk.state.x,y:arlingtonWalk.state.y}));expect(Math.hypot(after.x-before.x,after.y-before.y)).toBeGreaterThan(.2);
   await page.waitForTimeout(250);await expect(page).toHaveURL(/#[\d.-]+,[\d.-]+,\d+/);await page.reload();await ready(page);
   expect(await page.evaluate(()=>Math.hypot(arlingtonWalk.state.x,arlingtonWalk.state.y))).toBeGreaterThan(1000);
-  await page.locator('#roof').click();expect(await page.evaluate(()=>arlingtonWalk.state.view)).toBe('roof');
-  await page.locator('#street').click();await page.locator('#mode').click();await page.waitForFunction(()=>arlingtonWalk.stats().settled);
-  expect(await page.evaluate(()=>arlingtonWalk.state.mode)).toBe('geometry');await page.locator('#art').click();await ready(page);
+  await chooseControl(page,'#roof');expect(await page.evaluate(()=>arlingtonWalk.state.view)).toBe('roof');
+  await chooseControl(page,'#street');await chooseControl(page,'#mode');await page.waitForFunction(()=>arlingtonWalk.stats().settled);
+  expect(await page.evaluate(()=>arlingtonWalk.state.mode)).toBe('geometry');await chooseControl(page,'#art');await ready(page);
   await page.screenshot({path:`test-results/${info.project.name}-upstream-walk.png`});
   expect(errors).toEqual([]);expect(bad).toEqual([]);expect(external).toEqual([]);
 });

@@ -387,9 +387,16 @@ export function* drapeGeometrySteps(geometry, terrain, center) {
 // Lift vertices without cutting. Trunks, poles and lamp arms are narrow, so each base meets the ground.
 function* liftVertices(mesh, terrain) {
   const p = mesh.geometry.attributes.position;
+  // Cambridge 93d67813: consecutive corners of an upright share a ground
+  // sample. Also use this in the Medford fork's lamp/tree draping path.
+  let east, south, lift;
   for (let i = 0; i < p.count; i++) {
     if (i && i % 8192 === 0) yield;
-    p.setY(i, p.getY(i) + terrain.elevationAt(p.getX(i), -p.getZ(i)));
+    const x = p.getX(i), z = p.getZ(i);
+    if (x !== east || z !== south) {
+      east = x; south = z; lift = terrain.elevationAt(x, -z);
+    }
+    p.setY(i, p.getY(i) + lift);
   }
   p.needsUpdate = true;
   mesh.geometry.computeBoundingSphere();
@@ -444,7 +451,7 @@ export function drapeSquareDetails(group, start, terrain) {
 export function drapeDetails(group, terrain) {
   if (!terrain.enabled) return;
   group.updateWorldMatrix(true, true);
-  const pt = new T.Vector3(), up = new T.Vector3(), inverse = new T.Matrix4();
+  const pt = new T.Vector3(), up = new T.Vector3(), inverse = new T.Matrix4(), identity = new T.Matrix4();
   group.traverse(mesh => {
     if (!mesh.geometry) return;
     const matrix = mesh.matrixWorld;
@@ -468,7 +475,7 @@ export function drapeDetails(group, terrain) {
     // the same lattice cuts as the adjacent sidewalk, they dip under it
     // between samples and expose alternating wedges of gravel and asphalt.
     if (mesh.isMesh && (mesh.name === "Charles River paths" || /paint|symbols/i.test(mesh.name)) &&
-        matrix.equals(new T.Matrix4())) {
+        matrix.equals(identity)) {
       mesh.geometry = drapeGeometry(mesh.geometry, terrain);
       return;
     }
@@ -480,7 +487,17 @@ export function drapeDetails(group, terrain) {
       pt.fromBufferAttribute(p, i).applyMatrix4(matrix);
       top = Math.max(top, terrain.elevationAt(pt.x, -pt.z));
     }
+    const world = !river && top === -Infinity && matrix.equals(identity);
+    let east, south, lift;
     for (let i = 0; i < p.count; i++) {
+      if (world) {
+        const x = p.getX(i), z = p.getZ(i);
+        if (x !== east || z !== south) {
+          east = x; south = z; lift = terrain.elevationAt(x, -z);
+        }
+        p.setY(i, p.getY(i) + lift);
+        continue;
+      }
       pt.fromBufferAttribute(p, i).applyMatrix4(matrix);
       const h = river ? terrain.waterAt(pt.x, -pt.z) : top !== -Infinity && p.getY(i) >= 0 ? top : terrain.elevationAt(pt.x, -pt.z);
       p.setXYZ(i, p.getX(i) + h * up.x, p.getY(i) + h * up.y, p.getZ(i) + h * up.z);

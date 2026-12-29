@@ -562,6 +562,12 @@ export function createGround(ctx) {
     mode: drop,
     streets: drop,
     stats: () => ({block: blockStats, building: !!job}),
+    /** True when the drawn street section reaches the walker, so no plain painted road shows round them. */
+    here: () => {
+      if (ctx.state.mode !== "illustrated") return true;
+      const s = ctx.get("movement").position();
+      return !!block && Math.hypot(s.x - block.x, s.y - block.y) <= STRIDE + 45;
+    },
     /** True once the street section around the camera is drawn (always true in geometry mode). */
     settled: () => ctx.state.mode !== "illustrated" || (!!block && !job && !block.stale),
   };

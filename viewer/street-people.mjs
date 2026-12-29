@@ -338,7 +338,8 @@ function buildPerson(m, me, o, kind) {
     const F = L.foot;
     ball(m, an.clone().add(V(0, 0.02 * s, 0)), 0.11 * s, 0.1 * s, 0.11 * s, o.legs === "trousers" ? o.bottom : o.shoe, F, {w: 8, h: 5});
     ball(m, V(side * me.hipX, 0.13 * s, 0.16 * s), 0.155 * s, 0.135 * s, 0.4 * s, o.shoe, F, {w: 10, h: 6});
-    box(m, V(side * me.hipX, 0.03 * s, 0.15 * s), 0.29 * s, 0.06 * s, 0.8 * s, o.sole, F);
+    // The sole follows the oval of the upper with a thin rim; a box here showed square corners past the shoe.
+    ball(m, V(side * me.hipX, 0.035 * s, 0.155 * s), 0.15 * s, 0.035 * s, 0.39 * s, o.sole, F, {w: 12, h: 4});
   }
 
   if (o.hood) ball(m, V(0, me.shY + 0.08 * s, -0.24 * s), 0.3 * s * w, 0.17 * s, 0.17 * s, top, B.chest, {w: 10, h: 6});

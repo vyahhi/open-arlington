@@ -18,7 +18,7 @@
 <meta name="twitter:image" content="https://openmedford.org/medford/home/og-walk.jpg">
 <link rel="icon" href="../home/mark.svg">
 <link rel="stylesheet" href="walk.css">
-<script defer src="app.js?v=7938172894fa"></script>
+<script defer src="app.js?v=1221a61ceef8"></script>
 </head>
 <body data-mode="illustrated">
 <canvas id="scene" tabindex="0" aria-label="Street-level 3D view of Medford. Drag to look. W A S D or the up and down arrows walk, the left and right arrows turn, Space starts and pauses Walk. Click a structure or the ground to read its record."></canvas>
@@ -29,7 +29,7 @@
     <div id="results" role="listbox" aria-label="Search results"></div>
   </div>
   <details id="views">
-    <summary><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" fill="none"><path d="M2 6l7-3 6 3 7-3v15l-7 3-6-3-7 3zM9 3v15m6-12v15"/></svg>Places</summary>
+    <summary><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" fill="none"><path d="M2 6l7-3 6 3 7-3v15l-7 3-6-3-7 3zM9 3v15m6-12v15"/></svg><span class="placesName">Places</span></summary>
     <nav class="card" id="destinations" aria-label="Medford places">
       <div id="placeList"></div>
     </nav>
@@ -46,8 +46,12 @@
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9.2h4.2L12.5 5v14l-5.3-4.2H3Z" fill="currentColor"/><path class="waves" d="M15.6 8.6a4.6 4.6 0 0 1 0 6.8M18.3 6a8.4 8.4 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="slash" d="M15.5 9l6 6m0-6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
     </button>
     <details id="display">
-      <summary>Display</summary>
+      <summary><svg class="menuIcon" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></svg><span class="menuName">Display</span></summary>
       <div id="displayPanel" class="card">
+        <!-- Phones: ui.mjs moves the view, drawing, light, sound and step controls in here. Not shown on a wide screen. -->
+        <div id="sheetHead"><strong>Display</strong><button id="sheetClose" type="button" aria-label="Close the menu">×</button></div>
+        <div id="sheetTools"></div>
+        <div id="sheetMove" role="group" aria-label="Move"></div>
         <p id="illustration">Illustrated: the sky, light, surfaces, street widths, kerbs, wall colours, windows, posts and trees are illustration, not records. Choose Geometry to see the records alone.</p>
         <h3>Show</h3>
         <label id="city-label"><input id="city" type="checkbox" checked> City of Medford layers</label>
@@ -98,7 +102,7 @@
     <div id="board-filters" class="board-filters" role="group" aria-label="Filter departures"></div>
     <p id="board-state" class="board-state" role="status"></p>
     <ol id="board-list" class="board-list"></ol>
-    <p class="board-foot">Live predictions from the <a href="https://api-v3.mbta.com/" target="_blank" rel="noopener">MBTA V3 API ↗</a>, asked by your browser only while this board is open. A prediction is an estimate, not a record. <span id="board-clock"></span></p>
+    <p class="board-foot"><span class="foot-short">Live MBTA predictions: estimates.</span><button class="foot-more" type="button" aria-expanded="false">Source</button><span class="foot-full">Live predictions from the <a href="https://api-v3.mbta.com/" target="_blank" rel="noopener">MBTA V3 API ↗</a>, asked by your browser only while this board is open. A prediction is an estimate, not a record. <span id="board-clock"></span></span></p>
   </div>
 </section>
 <section id="reports" class="board reports" hidden aria-label="SeeClickFix reports near you">
@@ -117,7 +121,7 @@
     </div>
     <p id="reports-state" class="board-state" role="status"></p>
     <ol id="reports-list" class="board-list"></ol>
-    <p class="board-foot">Reports from <a id="reports-source" target="_blank" rel="noopener">SeeClickFix ↗</a>, asked by your browser only while this panel is open. Third-party and unverified, not records of this project. Names, photos and descriptions are not shown; positions are rounded to about 10 m. Data <a id="reports-license" target="_blank" rel="noopener">CC BY-NC-SA 3.0 US</a>, attribution seeclickfix.com. <span id="reports-clock"></span></p>
+    <p class="board-foot"><span class="foot-short">Third-party and unverified. SeeClickFix, CC BY-NC-SA.</span><button class="foot-more" type="button" aria-expanded="false">Source</button><span class="foot-full">Reports from <a id="reports-source" target="_blank" rel="noopener">SeeClickFix ↗</a>, asked by your browser only while this panel is open. Third-party and unverified, not records of this project. Names, photos and descriptions are not shown; positions are rounded to about 10 m. Data <a id="reports-license" target="_blank" rel="noopener">CC BY-NC-SA 3.0 US</a>, attribution seeclickfix.com. <span id="reports-clock"></span></span></p>
   </div>
 </section>
 <section id="ride" class="ride" hidden aria-label="Riding along with a live MBTA vehicle">
@@ -125,6 +129,8 @@
     <span class="ride-kicker">Riding along · live MBTA position</span>
     <strong id="ride-title" class="ride-title"></strong>
     <small id="ride-meta" class="ride-meta" role="status"></small>
+    <small id="ride-brief" class="ride-brief"></small>
+    <button id="ride-more" type="button" aria-expanded="false" aria-controls="ride-stops" aria-label="Show ride details"></button>
   </div>
   <ol id="ride-stops" class="ride-stops" aria-label="Next mapped stops"></ol>
   <div class="ride-tools">

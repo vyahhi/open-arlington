@@ -419,12 +419,13 @@ export function facing(index, w, max = 75) {
 
 /**
  * The ground at the foot of the wall of an outline `pts` that a front door would go on (frontWall's
- * choice, made on the bare outline before a plan exists): the lower of its two ends. Null when no wall
+ * choice, made on the bare outline before a plan exists): the lower of its two ends, raised to the
+ * low end of any other long street wall (up to FRONT_RISE_FT more). Null when no wall
  * looks at a street within 70 ft, or without a street index.
  */
 export function frontGround(pts, index, ground) {
   if (!index || !pts || pts.length < 3) return null;
-  let best = null, score = -Infinity;
+  let best = null, score = -Infinity, other = -Infinity;
   for (let i = 0; i < pts.length; i++) {
     const [x0, y0] = pts[i], [x1, y1] = pts[(i + 1) % pts.length];
     const len = Math.hypot(x1 - x0, y1 - y0);
@@ -432,11 +433,18 @@ export function frontGround(pts, index, ground) {
     const w = {x0, y0, x1, y1, len, nx: (y1 - y0) / len, ny: -(x1 - x0) / len};
     const f = facing(index, w);
     if (!f || f.d > 70) continue;
+    const g = Math.min(ground(x0, y0), ground(x1, y1));
     const sc = Math.min(len, 40) * 0.6 - f.d * 0.5 + (f.name ? 6 : 0) + f.major * 4 + f.square * 8;
-    if (sc > score) [score, best] = [sc, Math.min(ground(x0, y0), ground(x1, y1))];
+    if (sc > score) [score, best] = [sc, g];
+    if (len >= 20 && f.d <= 45) other = Math.max(other, g);
   }
-  return best;
+  // A shop row on a corner has storefronts on more than one street wall. Set from the lowest of them,
+  // the uphill shopfronts and doors sank into the sidewalk (Main Street, South Medford). Take the
+  // highest such wall instead, at most FRONT_RISE_FT over the chosen front so a steep side street
+  // does not lift the whole front off its sidewalk.
+  return best === null ? null : Math.max(best, Math.min(other, best + FRONT_RISE_FT));
 }
+const FRONT_RISE_FT = 3;
 
 /** The wall a front door or shopfront goes on: the longest-facing, nearest wall that looks at a street. */
 export function frontWall(p, index) {

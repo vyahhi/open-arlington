@@ -5,6 +5,8 @@
 // round minimap; the walk bar (turn round, step back, Walk, step ahead, look along the street, Faster);
 // the Turn menu for the junctions ahead; notices; the always-visible attribution; and a cover that
 // holds until the first view has finished building, then fades.
+// On a phone (540 px wide or less, or held sideways) the bar is one row, and the Display menu is a sheet that also takes the
+// view, drawing, light, sound and step controls: the same nodes, moved, never a second copy.
 // Writes only to the DOM; moves the walker through the movement module and asks the shell to change
 // mode or City set through ctx.
 //
@@ -21,6 +23,9 @@ const MAP = "../map/";
 // The sound effect sources (sound.mjs), from the same place.
 const SFX_SOURCES = "../../audio/sfx/SOURCES.md";
 const $ = s => document.querySelector(s);
+// Phone layout: a narrow screen, or a phone held sideways. COMPACT is the one-row bar with the menu sheet.
+const PHONE = "(max-width:790px),(max-width:1000px) and (max-height:530px)";
+const COMPACT = "(max-width:540px),(max-width:1000px) and (max-height:530px)";
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"})[c]);
 
 export function createUI(ctx) {
@@ -75,7 +80,8 @@ export function createUI(ctx) {
       if (document.activeElement === q) return;
       const street = mv().street() || "", place = nearPlace();
       const v = place && street ? place.name + " · " + street : street || (place ? place.name : "");
-      q.value = innerWidth < 790 ? shortName(v) : v;
+      // One row on a phone has room for the street alone; the Places menu ticks the place.
+      q.value = matchMedia(COMPACT).matches ? shortName(street || v) : matchMedia(PHONE).matches ? shortName(v) : v;
       q.title = q.value;
     });
     ctx.on("street", show);
@@ -178,6 +184,40 @@ export function createUI(ctx) {
     });
   }
 
+  // A phone's bar keeps search, Places and the menu button, and its walk bar Walk, Bike and the pace. The
+  // rest move into the Display sheet, and back to their marked places when the page is wide again.
+  const SHEET = [["#sheetTools", ["#camView", "#style", "#lightBar", "#sfx"]], ["#sheetMove", ["#reverse", "#center", "#prev", "#next"]]];
+  function wireSheet() {
+    const small = matchMedia(COMPACT), homes = new Map();
+    for (const [, ids] of SHEET) for (const id of ids) {
+      const mark = document.createComment(id);
+      $(id).before(mark);
+      homes.set(id, mark);
+    }
+    const arrange = () => {
+      for (const [holder, ids] of SHEET) for (const id of ids)
+        if (small.matches) $(holder).append($(id));
+        else homes.get(id).after($(id));
+    };
+    arrange();
+    small.addEventListener("change", arrange);
+    const shut = () => ($("#display").open = false);
+    $("#sheetClose").addEventListener("click", () => {
+      shut();
+      $("#display > summary").focus({preventScroll: true});
+    });
+    // A choice that changes the whole view closes the sheet, so the result shows. The steps, light and
+    // sound leave it open: they are often pressed more than once.
+    for (const id of ["#street", "#roof", "#art", "#mode", "#reverse", "#center"])
+      $(id).addEventListener("click", () => small.matches && shut());
+    // The source notes under the departures and the reports fold to one line on a phone.
+    for (const b of document.querySelectorAll(".foot-more")) b.addEventListener("click", () => {
+      const open = b.parentElement.classList.toggle("open");
+      b.setAttribute("aria-expanded", String(open));
+      b.textContent = open ? "Less" : "Source";
+    });
+  }
+
   // Geometry draws no vehicle, so there Live vehicles is off and cannot be turned on.
   function liveSwitch() {
     const box = $("#live"), geometry = ctx.state.mode === "geometry", live = ctx.W.live;
@@ -276,7 +316,9 @@ export function createUI(ctx) {
     $("#center").addEventListener("click", () => mv().lookAhead());
     const showPace = p => {
       const speed = p === "stroll" ? "Stroll" : p + "×";
-      $("#faster").textContent = (p === 4 ? "Reset" : "Faster") + " · " + speed;
+      const word = p === 4 ? "Reset" : "Faster";
+      $("#faster").innerHTML = `<span class="paceWord">${word} · </span>${speed}`;
+      $("#faster").setAttribute("aria-label", word + " · " + speed);
       $("#faster").title = p === 4 ? "Reset speed · 1×" : "Walk faster · " + (p === "stroll" ? 2 : p * 2) + "×";
       $("#stroll").checked = p === "stroll";
     };
@@ -426,22 +468,68 @@ export function createUI(ctx) {
   // the Geometry frame over the view until the illustrated drawing is in, then swap in one frame. (Going to
   // Geometry swaps at once: an illustrated frame is never shown once Geometry is chosen.)
   let holding = null;
-  function switchMode(mode) {
-    if (ctx.state.mode === mode) return;
+  /** A copy of the view as it is now, to lay over it; null when it cannot be made. */
+  function copyView() {
     const canvas = ctx.renderer.domElement;
-    if (holding) holding.remove();
-    let hold = null;
-    if (mode === "illustrated") try {
-      hold = document.createElement("canvas");
+    try {
+      const hold = document.createElement("canvas");
       hold.id = "hold";
       hold.setAttribute("aria-hidden", "true");
       [hold.width, hold.height] = [canvas.width, canvas.height];
       ctx.get("light").render();
       hold.getContext("2d").drawImage(canvas, 0, 0);
-      canvas.after(hold);
+      return hold;
     } catch {
-      hold = null;
+      return null;
     }
+  }
+
+  // On a phone, a jump beyond the drawn street section (Places, search, the round map): the new section takes about
+  // half a second of work, which small slices between drawn frames stretch over several seconds of plain
+  // painted road. Hold the last view, with a line that says where it is going, and build under it.
+  const JUMP_MS = 6000;
+  let jumping = null;
+  function holdJump() {
+    if (!ctx.phone() || !coverDone || ctx.state.mode !== "illustrated" || jumping || holding) return;
+    const hold = (jumping = copyView());
+    if (!hold) return;
+    // The jump event comes before the walker moves: look once the move is made.
+    queueMicrotask(() => {
+      jumping = null;
+      const ground = ctx.get("ground");
+      if (holding || ground.here()) return;
+      ctx.renderer.domElement.after(hold);
+      holding = hold;
+      ctx.W.covered = performance.now();
+      const place = nearPlace(), name = place ? place.name : mv().street();
+      const text = name ? "Opening " + name + "…" : "Opening the street…";
+      notice(text, JUMP_MS + 1000);
+      const t0 = performance.now();
+      let readyAt = 0;
+      const wait = () => {
+        if (holding !== hold) return;
+        if (ground.here() && !readyAt) readyAt = performance.now();
+        if (!(readyAt && ctx.W.compiledFrom >= readyAt) && performance.now() - t0 < JUMP_MS) return requestAnimationFrame(wait);
+        // Draw the new view before the held one goes.
+        ctx.W.covered = 0;
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+          hold.remove();
+          if (holding === hold) holding = null;
+          if ($("#notice").textContent === text) $("#notice").hidden = true;
+        }));
+      };
+      requestAnimationFrame(wait);
+    });
+  }
+
+  function switchMode(mode) {
+    if (ctx.state.mode === mode) return;
+    if (holding) {
+      holding.remove();
+      if (coverDone) ctx.W.covered = 0;
+    }
+    const hold = mode === "illustrated" ? copyView() : null;
+    if (hold) ctx.renderer.domElement.after(hold);
     holding = hold;
     // While the frame is held, the builders take the larger slice they take under the cover (pace.mjs).
     if (hold) ctx.W.covered = performance.now();
@@ -478,6 +566,7 @@ export function createUI(ctx) {
       label.insertAdjacentHTML("afterbegin", `<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>`);
       $("#lightBar").append(label);
     } else $("#lightBar").hidden = true;
+    wireSheet();
     $("#art").addEventListener("click", () => switchMode("illustrated"));
     $("#mode").addEventListener("click", () => switchMode("geometry"));
     $("#info").addEventListener("click", e => {
@@ -491,6 +580,7 @@ export function createUI(ctx) {
       }
     });
     ctx.on("pick", ({x, y}) => pick(x, y));
+    ctx.on("jump", holdJump);
     ctx.on("moved", () => {
       if (!$("#info").hidden && ctx.W.selected && !ctx.W.selected.keep) hideInfo();
     });

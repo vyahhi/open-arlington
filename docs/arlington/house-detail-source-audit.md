@@ -55,6 +55,11 @@ Use geographically matched street images for missing colors, siding, porch enclo
 
 These are candidates for licensed API/bulk delivery if the town export is unavailable. No account was created, no paid endpoint was called, and Arlington-specific field fill rates were not tested. Verify a sample before paying and ensure the agreement covers stored derived appearance data and public rendering. Their documented structural attributes do not establish current paint colors or provide full architectural plans.
 
+Follow-up: the [runnable property API pilot](property-api-pilot.md) prepares a
+capped RentCast sample and native-parcel audit. ATTOM's published trial terms
+permit internal evaluation only and restrict database enrichment, publication
+and storage beyond 24 hours; a separate agreement is needed for this project.
+
 ### 5. Zillow / Redfin / MLS PIN — useful imagery, unsuitable as an assumed free bulk feed
 
 [Zillow's current consumer terms](https://www.zillow.com/corporate/terms-of-use/) restrict automated queries and copying/redistribution of listing content. [Its official Public Records API page](https://www.zillowgroup.com/developers/api/public-data/public-records-api/) describes Bridge public-record access as invite-only, primarily commercial, with use-case-dependent terms. Access to records is distinct from rights to listing photographs, floor-plan images or derivative public 3D models.

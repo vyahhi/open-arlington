@@ -8,7 +8,7 @@ Medford is preferred because it already separates MassGIS parcels/buildings from
 
 The street renderer consumes sidewalk display polygons inferred from OSM centerlines/side tags, trimmed against carriageways and footprints. These are illustration, not municipal sidewalk surveys. Canopy widths are illustrative; positions, recorded heights and trunk diameters retain their source distinction.
 
-The original 1,004 fitted LiDAR roof profiles remain in the pipeline snapshot. The upstream renderer currently draws assessor-driven illustrative roofs within the retained height; it does not yet consume those measured profiles.
+The original 1,004 fitted LiDAR roof profiles remain in the pipeline snapshot. The Freeman Street pilot connects two accepted profiles to the upstream shell builder, preserving fitted slopes and ridge offsets and clipping both planes to the original footprint. Other roofs use upstream illustrations, with observed gable form for the other 18 pilot houses. Read [Freeman pilot](freeman-pilot.md) for evidence and limits.
 
 City paths, labels, camera views, source wording and small compatibility fixes are centralized in `arlington/build.mjs`. Shared renderer files are unchanged. Sound and city-specific live transit/reports without Arlington data are disabled. No music or sound is downloaded or deployed. Cambridge bridge/river/paving survey fixtures are replaced by empty profile data, so foreign geography is not drawn in Arlington.
 

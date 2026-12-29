@@ -40,3 +40,4 @@ deploy/.wrangler/
 /viewer/node_modules
 /.venv
 /arlington/first-fork.png
+!/data/arlington/pilot/freeman/pilot.json

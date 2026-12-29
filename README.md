@@ -4,6 +4,8 @@
 
 Live: **[vyahhi.github.io/open-arlington/](https://vyahhi.github.io/open-arlington/)** · [Atlas](https://vyahhi.github.io/open-arlington/arlington/atlas.html)
 
+**[Freeman Street · 20-house photo pilot](https://vyahhi.github.io/open-arlington/arlington/pilot/freeman/)** — seven attributed, openly licensed 2019 Mapillary photos steer siding, broad colours, gables, full-storey counts and supported porch tiers. Two main roofs use our retained 2021 LiDAR gable fits. Each house links to its photo, source record and the original illustration for comparison. [Method and limits](docs/arlington/freeman-pilot.md).
+
 This uses the actual Medford/Cambridge renderer and interface: detailed buildings and storefronts, windows and rooms, branched trees and leaves, textured streets, lighting, shadows, street life, walking, cycling, rooftops and a minimap. The independent prototype renderer is replaced; its history is preserved in [open-arlington-prototype](https://github.com/vyahhi/open-arlington-prototype).
 
 Medford is the closer starting point because its MassGIS parcels/buildings and separate municipal heights/trees match Arlington's sources. The Arlington adapter changes data contracts, paths, labels and source descriptions. Shared renderer modules remain in their upstream locations for reviewable upstream updates.
@@ -39,13 +41,15 @@ On macOS, browser checks use installed Chrome with ANGLE Metal. Phone tests emul
 - 13,787 background LiDAR canopy peaks after suppressing nearby duplicate inventory crowns.
 - 186 Walk tiles, USGS terrain and separately attributed OpenStreetMap streets, paths, parks and water.
 
-Facade/roof forms, inferred sidewalks, furniture, people, vehicles and crown widths are **illustration**. The 1,004 fitted gable profiles from earlier data work remain in the source snapshot; the upstream renderer currently uses its own assessor-driven roof illustrations. Geometry mode separates factual masses from illustration. No audio or external runtime services are included.
+Inferred sidewalks, furniture, people, vehicles and crown widths are **illustration**. Facades and roof forms are generic except for the explicitly dated Freeman observations and two fitted main roofs. The other 1,002 fitted profiles remain in the source snapshot. Window placement, paint shades, exact porch dimensions, compound roof details and hidden elevations remain illustrative. Geometry mode shows factual masses. No audio or external runtime services are included.
 
 ## Pipeline and upstream
 
 `arlington/pipeline/` preserves acquisition, height estimation, municipal matching, privacy filters, checksums and validation. `arlington/build_data.py` converts that audited snapshot into existing OpenMedford contracts. It reads public assessor style/storey fields for upstream facades; nonnumeric story codes remain unknown.
 
 For a data rebuild, create `.venv` with Python 3.13 and install `arlington/pipeline/requirements.txt`. Raw downloads belong in ignored `arlington/pipeline/sources/`. Run that pipeline before `npm run data`. See [data methods](docs/arlington/data-and-methods.md), [municipal checks](arlington/pipeline/public/data/town-validation.json) and [migration notes](docs/arlington/fork-migration.md).
+
+`npm run pilot:data` regenerates the bounded Freeman catalogue from its reviewed observations and versioned GIS/LiDAR snapshot; it does not need raw downloads. Images and image-derived appearance data have separate CC BY-SA 4.0 attribution and share-alike terms in `data/arlington/pilot/freeman/LICENSE.txt`.
 
 Upstream base: `natea/OpenMedford@ea11a70fa5941bbb8d761645ad777114b2d0620e`. The build emits `build-provenance.json` listing bundled modules and city adapters. Original guidance remains in `README_UPSTREAM.md` and `UPSTREAM_AGENTS.md`.
 

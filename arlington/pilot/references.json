@@ -1,0 +1,97 @@
+{
+  "provider": "Mapillary",
+  "acquisition": "Public viewer image-details Download image; reviewed original 2048px images. No API credential or Google imagery used.",
+  "photos": [
+    {
+      "id": "394858361554604",
+      "url": "https://www.mapillary.com/app/?pKey=394858361554604",
+      "lat": 42.406939,
+      "lon": -71.145297,
+      "author": "martinlaird",
+      "author_url": "https://www.mapillary.com/app/user/martinlaird",
+      "captured": "2019-12-18",
+      "license": "CC-BY-SA-4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "file": "photos/394858361554604.jpg",
+      "sha256": "2b094da17181423ee3a6500037924794c96c635a846307b66638e972af8fb000"
+    },
+    {
+      "id": "307930810792104",
+      "url": "https://www.mapillary.com/app/?pKey=307930810792104",
+      "lat": 42.407048,
+      "lon": -71.145444,
+      "author": "martinlaird",
+      "author_url": "https://www.mapillary.com/app/user/martinlaird",
+      "captured": "2019-12-18",
+      "license": "CC-BY-SA-4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "file": "photos/307930810792104.jpg",
+      "sha256": "498da6512afab3ef04608a6dfb8d7090d2f4a3002d992d74d69ef005f7f67663"
+    },
+    {
+      "id": "368444861274860",
+      "url": "https://www.mapillary.com/app/?pKey=368444861274860",
+      "lat": 42.407199,
+      "lon": -71.145649,
+      "author": "martinlaird",
+      "author_url": "https://www.mapillary.com/app/user/martinlaird",
+      "captured": "2019-12-18",
+      "license": "CC-BY-SA-4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "file": "photos/368444861274860.jpg",
+      "sha256": "6d1c79ba3bee176bfd27d84dbc9559faf2d8653f0b32ad0f7bcbce2a5a7576df"
+    },
+    {
+      "id": "5357803757627694",
+      "url": "https://www.mapillary.com/app/?pKey=5357803757627694",
+      "lat": 42.407359,
+      "lon": -71.145858,
+      "author": "martinlaird",
+      "author_url": "https://www.mapillary.com/app/user/martinlaird",
+      "captured": "2019-12-18",
+      "license": "CC-BY-SA-4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "file": "photos/5357803757627694.jpg",
+      "sha256": "3d814c42ac50abc6b218b2be6a10a7e2619bbeec2338ed1f85de0b92cf54189c"
+    },
+    {
+      "id": "475345423740602",
+      "url": "https://www.mapillary.com/app/?pKey=475345423740602",
+      "lat": 42.406291,
+      "lon": -71.144456,
+      "author": "martinlaird",
+      "author_url": "https://www.mapillary.com/app/user/martinlaird",
+      "captured": "2019-12-18",
+      "license": "CC-BY-SA-4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "file": "photos/475345423740602.jpg",
+      "sha256": "ff407d8acadff771af7ff990c44d8fe5159a2824c22a1f6edf877696cb708da7"
+    },
+    {
+      "id": "2622395258065702",
+      "url": "https://www.mapillary.com/app/?pKey=2622395258065702",
+      "lat": 42.40616,
+      "lon": -71.144285,
+      "author": "martinlaird",
+      "author_url": "https://www.mapillary.com/app/user/martinlaird",
+      "captured": "2019-12-18",
+      "license": "CC-BY-SA-4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "file": "photos/2622395258065702.jpg",
+      "sha256": "1768e2c75e038f5dd93bf93e595591dc3453b70bba2077b4e0dfa29eda485d40"
+    },
+    {
+      "id": "809256796633939",
+      "url": "https://www.mapillary.com/app/?pKey=809256796633939",
+      "lat": 42.405992,
+      "lon": -71.144056,
+      "author": "martinlaird",
+      "author_url": "https://www.mapillary.com/app/user/martinlaird",
+      "captured": "2019-12-18",
+      "license": "CC-BY-SA-4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "file": "photos/809256796633939.jpg",
+      "sha256": "e1162808062280d8b424bd95105f5c7e088ec9a3968156ff40d3144d8fa380d1"
+    }
+  ]
+}

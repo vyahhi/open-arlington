@@ -4,6 +4,7 @@ import {build} from 'esbuild';
 import {readFileSync,writeFileSync,mkdirSync,cpSync,rmSync} from 'node:fs';
 import {resolve,relative} from 'node:path';
 import {createHash} from 'node:crypto';
+import {pilotPage} from './pilot/page.mjs';
 const root=resolve(import.meta.dirname,'..');
 const read=p=>readFileSync(resolve(root,p),'utf8');
 const views=read('arlington/views.json');
@@ -17,6 +18,25 @@ const plugin={name:'arlington-city-profile',setup(api){
   api.onLoad({filter:/medford[\/]walk[\/]src[\/].*\.mjs$/},args=>{
     let code=readFileSync(args.path,'utf8');const file=args.path.split('/').at(-1);
     if(file==='sound.mjs')throw Error('Audio is not part of the Arlington build');
+    const patch=(from,to)=>{if(!code.includes(from))throw Error('Upstream pilot hook changed: '+file+' '+from.slice(0,65));code=code.replace(from,to);};
+    if(file==='fronts.mjs'){
+      code='import {pilotForRow,pilotLook} from "../../../arlington/pilot/profile.mjs";\n'+code;
+      patch('return {loc, use, address:', 'return {pilot:pilotForRow(row), loc, use, address:');
+      patch('flatTint: 0.62 + ((seed >>> 20) % 10) * 0.025,','flatTint: 0.62 + ((seed >>> 20) % 10) * 0.025, ...pilotLook(row),');
+      patch('export function roofOf(cls, info, box, seed) {','export function roofOf(cls, info, box, seed) {\n  if(info?.pilot?.observations.roof_form === "gable") return {form:"gable",pitch:0.72};');
+      patch('let levels = info && info.main && info.stories >= 1 ? Math.floor(info.stories + 0.01) : 0;', 'let levels = info?.pilot?.observations.full_storeys || (info && info.main && info.stories >= 1 ? Math.floor(info.stories + 0.01) : 0);');
+      patch('export function porchLevels(p) {','export function porchLevels(p) {\n  const observed=p.info?.pilot?.observations.porch_tiers;\n  if(observed != null){const w=p.walls[p.front];return w && p.look.kind === "wood" && w.len >= 15 && w.streetD >= 25 && bays(w).n >= 2 ? Math.min(observed,p.levels) : 0;}');
+    }
+    if(file==='buildings.mjs'){
+      code='import {decoratePilot,pilotRecord,pilotForRow} from "../../../arlington/pilot/profile.mjs";\n'+code;
+      patch('        p.front = frontWall(p, index);','        decoratePilot(p,b);\n        p.front = frontWall(p, index);');
+      patch('        // The storefront kind drawn from the assessor Style', '        Object.assign(p.record,pilotRecord(p));\n        // The storefront kind drawn from the assessor Style');
+      patch('if (fronts) for (const r of b.records) r.address = fronts.get(r.row)?.address || "";', 'if (fronts) for (const r of b.records) {r.address = fronts.get(r.row)?.address || ""; r.pilot=pilotForRow(r.row); }');
+    }
+    if(file==='shell.mjs'){
+      code='import {roofZ} from "../../../arlington/pilot/geometry.mjs";\n'+code;
+      patch('if (R.form === "gable" || R.form === "hip") {','if (R.measured) {\n      for(const pts of R.facets) poly2(get("roof"),pts,P=>roofZ(P,R.measured,p.top),P=>[P[0]/10,P[1]/10]);\n      cur.col=paint;\n    } else if (R.form === "gable" || R.form === "hip") {');
+    }
     if(file==='app.mjs'){
       code=code.replace(/^import .*\b(createSound|createReports|medfordLocal)\b.*\n/gm,'');
       code=code.replace(/^  modules\.sound = W\.sound = createSound\(ctx\);\n/gm,'');
@@ -28,6 +48,9 @@ const plugin={name:'arlington-city-profile',setup(api){
     }
     if(file==='views.mjs')code=code.replace(/export const VIEWS = \{[\s\S]*?\n\};/,'export const VIEWS = '+views+';');
     if(file==='ui.mjs'){
+      patch('<span class="illus">Illustrated where no record</span><button type="button" id="allSources">Sources</button>', '<span class="illus">Illustrated where no record</span><a href="../pilot/freeman/">Freeman photos © martinlaird / Mapillary · CC BY-SA</a><button type="button" id="allSources">Sources</button>');
+      patch('const illustrated = rec.illustration ?', 'const pilotNote=rec.pilot ? `<p class="small"><strong>Freeman Street photo pilot</strong> · Appearance observed 18 December 2019; two full storeys, attic excluded. <a href="../pilot/freeman/#${encodeURIComponent(rec.struct)}">Photo, roof evidence and comparison ↗</a>. ${rec.pilot.measured_roof ? "Accepted 2021 LiDAR main-roof fit; not a field survey." : "No accepted measured gable; roof pitch remains illustrative."}</p>` : "";\n    const illustrated = rec.illustration ?');
+      patch('`</dl><dl class="height"><dt>Height</dt><dd>${h}</dd></dl>', '`</dl><dl class="height"><dt>Height</dt><dd>${h}</dd></dl>${pilotNote}');
       code=code.replace('const MAP = "../map/";','const MAP = "../atlas.html";');
       code=code.replace(/    \$\("#sources"\)\.insertAdjacentHTML\("beforeend", " · Sound effects:[\s\S]*?sound sources and licence<\/a>`\);/,'');
       code=code.replace('${esc(m.city.heights.basis)}. Unit not stated by the City; read as feet.','${esc(m.height_basis[m.height_basis_by_row[rec.row]])}.');
@@ -69,10 +92,20 @@ let html=read('medford/walk/index.html').replaceAll('Medford','Arlington').repla
   .replace('<h3>Transit</h3>','').replace('<h3>Civic reports</h3>','')
   .replace('A height comes from the Town of Arlington GIS <code>HEIGHT</code> field and is shown only where the City set is on.','Heights use the retained USGS LiDAR estimates and normalized Arlington TopHeight minus BaseElev. The per-record basis appears in its card.')
   .replace('City of Arlington layers','Arlington heights & trees')
+  .replace('<p id="sources" class="small"></p>','<p><a href="../pilot/freeman/">Freeman Street · 20-house photo pilot ↗</a></p><p id="sources" class="small"></p>')
   .replace('</head>','<style>#departures,#live-label,#live-note,#reportsButton,#reportsButton+p{display:none!important}#searchbox:focus-within{z-index:4}</style></head>');
 writeFileSync(resolve(output,'arlington/walk/index.html'),html);
 cpSync(resolve(root,'medford/walk/walk.css'),resolve(output,'arlington/walk/walk.css'));
 cpSync(resolve(root,'data/arlington'),resolve(output,'data/arlington'),{recursive:true});
+const pilot=JSON.parse(read('data/arlington/pilot/freeman/pilot.json'));
+mkdirSync(resolve(output,'arlington/pilot/freeman'),{recursive:true});
+writeFileSync(resolve(output,'arlington/pilot/freeman/index.html'),pilotPage(pilot));
+for(const [source,name] of [['freeman-before.png','comparison-before.png'],['freeman-after.png','comparison-after.png']])
+  cpSync(resolve(root,'docs/arlington',source),resolve(output,'arlington/pilot/freeman',name));
+const walkManifest=JSON.parse(read('data/arlington/walk/manifest.json'));
+const pilotView=JSON.parse(views)['freeman-pilot'];
+walkManifest.places.push({key:'freeman-pilot',name:'Freeman Street · photo pilot',point:[Math.round(pilotView.x*10),Math.round(pilotView.y*10)],source:'../pilot/freeman/'});
+writeFileSync(resolve(output,'data/arlington/walk/manifest.json'),JSON.stringify(walkManifest));
 cpSync(resolve(root,'arlington/pipeline/public/data/manifest.json'),resolve(output,'data/arlington/source-manifest.json'));
 writeFileSync(resolve(output,'THIRD_PARTY_LICENSES.txt'),license);
 cpSync(resolve(root,'arlington/mark.svg'),resolve(output,'arlington/mark.svg'));
@@ -100,5 +133,5 @@ location.replace(target);
 </script></html>`);
 writeFileSync(resolve(output,'arlington/README.md'),read('docs/arlington/data-and-methods.md'));
 writeFileSync(resolve(output,'arlington/walk/README.md'),read('docs/arlington/data-and-methods.md'));
-writeFileSync(resolve(output,'build-provenance.json'),JSON.stringify({upstream:'https://github.com/natea/OpenMedford',commit:'ea11a70fa5941bbb8d761645ad777114b2d0620e',entry:'medford/walk/src/app.mjs',inputs:Object.keys(result.metafile.inputs),cityAdapters:transforms,sha256:hash},null,2));
-console.log('Built OpenMedford renderer for Arlington: '+js.length+' bytes, '+Object.keys(result.metafile.inputs).length+' upstream modules');
+writeFileSync(resolve(output,'build-provenance.json'),JSON.stringify({upstream:'https://github.com/natea/OpenMedford',commit:'ea11a70fa5941bbb8d761645ad777114b2d0620e',entry:'medford/walk/src/app.mjs',inputs:Object.keys(result.metafile.inputs).sort(),cityAdapters:transforms.sort(),sha256:hash},null,2));
+console.log('Built OpenMedford renderer for Arlington: '+js.length+' bytes, '+Object.keys(result.metafile.inputs).length+' bundled modules');

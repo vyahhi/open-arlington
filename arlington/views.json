@@ -4,5 +4,13 @@
     "y": -96.8,
     "heading": 100,
     "street": "Massachusetts Avenue"
+  },
+  "freeman-pilot": {
+    "x": 5949.6,
+    "y": -3483.8,
+    "heading": 315,
+    "portrait": 315,
+    "portraitTilt": 0,
+    "street": "Freeman Street"
   }
 }

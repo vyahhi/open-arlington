@@ -21,20 +21,19 @@ test('Freeman photo appearances stay scoped while town-wide fitted roofs share t
  expect(errors).toEqual([]);expect(bad).toEqual([]);
 });
 
-test('pilot evidence page attributes all photos, filters measured roofs and opens the matching house in Walk',async({page},info)=>{
+test('Freeman page is removed and photo evidence stays in the Walk building card',async({page,request},info)=>{
  const errors=[],bad=[];page.on('pageerror',e=>errors.push(e.message));page.on('response',r=>{if(r.status()>=400)bad.push(r.url())});
- await page.goto('/arlington/pilot/freeman/');await expect(page.locator('article')).toHaveCount(20);
- await expect(page.locator('h1')).toContainText('Freeman Street');await expect(page.getByText('Photos were captured on 18 December 2019;', {exact:false})).toBeVisible();
- const images=page.locator('article img');expect(await images.count()).toBe(20);
- await page.locator('[data-filter="measured"]').click();await expect(page.locator('article:visible')).toHaveCount(2);
- const h=pilot.houses.find(h=>h.number===61),article=page.locator(`article[id="${h.structure}"]`);
- await expect(article).toContainText('LiDAR gable fit');await article.locator('img').scrollIntoViewIfNeeded();
- await expect.poll(()=>article.locator('img').evaluate(e=>e.complete&&e.naturalWidth>0)).toBe(true);
- await page.screenshot({path:`test-results/${info.project.name}-freeman-evidence.png`});
- await article.getByRole('link',{name:'Walk · pilot corrections',exact:true}).click();await ready(page);
+ expect((await request.get('/arlington/pilot/freeman/')).status()).toBe(404);
+ const h=pilot.houses.find(h=>h.number===61),photo=pilot.photos.find(p=>p.id===h.photo);
+ await page.goto('/arlington/walk/?pilot=freeman#'+h.view.join(','));await ready(page);
  expect(await page.evaluate(()=>!!arlingtonWalk.inside(arlingtonWalk.state.x,arlingtonWalk.state.y))).toBe(false);
  await page.locator('#scene').click({position:{x:Math.round(info.project.use.viewport.width/2),y:Math.round(info.project.use.viewport.height*.52)}});
- await expect(page.locator('#info')).toContainText('Freeman Street photo pilot');await expect(page.locator('#info')).toContainText('2019');await expect(page.locator('#info')).toContainText('LiDAR');
+ await expect(page.locator('#info')).toContainText('Freeman Street photo reference');await expect(page.locator('#info')).toContainText('2019');await expect(page.locator('#info')).toContainText('LiDAR');
+ await page.locator('#info').getByText('Photo reference',{exact:true}).click();
+ const reference=page.locator('#info .photo-reference');await expect(reference).toContainText('martinlaird');await expect(reference).toContainText('CC BY-SA 4.0');
+ await expect(reference.getByRole('link',{name:'Mapillary photograph',exact:true})).toHaveAttribute('href',photo.url);
+ await expect.poll(()=>reference.locator('img').evaluate(e=>e.complete&&e.naturalWidth>0)).toBe(true);
+ await expect(page.locator('a[href="../pilot/freeman/"]')).toHaveCount(0);
  await page.screenshot({path:`test-results/${info.project.name}-freeman-record.png`});
  expect(errors).toEqual([]);expect(bad).toEqual([]);
 });

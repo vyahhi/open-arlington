@@ -4,7 +4,6 @@ import {build} from 'esbuild';
 import {readFileSync,writeFileSync,mkdirSync,cpSync,rmSync} from 'node:fs';
 import {resolve,relative} from 'node:path';
 import {createHash} from 'node:crypto';
-import {pilotPage} from './pilot/page.mjs';
 import {centerPage} from './pilot/center/page.mjs';
 import {accuracyPage} from './accuracy/page.mjs';
 const root=resolve(import.meta.dirname,'..');
@@ -56,8 +55,9 @@ const plugin={name:'arlington-city-profile',setup(api){
     }
     if(file==='views.mjs')code=code.replace(/export const VIEWS = \{[\s\S]*?\n\};/,'export const VIEWS = '+views+';');
     if(file==='ui.mjs'){
-      patch('<span class="illus">Illustrated where no record</span><button type="button" id="allSources">Sources</button>', '<span class="illus">Illustrated where no record</span><a href="../pilot/center/">Center photos · Commons / Mapillary</a> · <a href="../pilot/freeman/">Freeman photos © martinlaird / Mapillary · CC BY-SA</a><button type="button" id="allSources">Sources</button>');
-      patch('const illustrated = rec.illustration ?', 'const roofNote=rec.roofEvidence ? `<p class="small"><strong>LiDAR-fitted main roof</strong> · ${rec.roofEvidence.source_year}, ${rec.roofEvidence.points} sampled roof returns. ${rec.roofEvidence.floor_model ? rec.roofEvidence.floor_model.levels + " full-storey lines inferred / assessor-compatible; not photo-observed. " : ""}<a href="../accuracy/">Town-wide coverage and review flags ↗</a>. Original footprint and source height retained; exact roof details remain approximate.</p>` : "";\n    const pilotNote=rec.pilot ? `<p class="small"><strong>${esc(rec.pilot.pilot_title)}</strong> · Photo dates: ${esc(rec.pilot.photo_dates.join(", "))}. Principal body: ${rec.pilot.observations.full_storeys} observed full storeys, attic excluded. ${rec.pilot.tower_component ? "Separate front tower: about " + rec.pilot.tower_component.height_ft.toFixed(1) + " ft, estimated from " + rec.pilot.tower_component.points + " sampled 2021 LiDAR roof returns and the OSM projection. Native nave height is retained above. " : ""}${rec.publicAddress ? "Public address: " + esc(rec.publicAddress) + ". " : ""}<a href="../pilot/${rec.pilot.pilot_key}/#${encodeURIComponent(rec.struct)}">Photo, roof evidence and comparison ↗</a>. ${rec.pilot.measured_roof ? "Accepted 2021 LiDAR main-roof fit; not a field survey." : "No accepted measured gable; roof slopes and landmark proportions remain illustrative."}</p>` : "";\n    const illustrated = rec.illustration ?');
+      code='import {pilotEvidence} from "../../../arlington/pilot/evidence.mjs";\n'+code;
+      patch('<span class="illus">Illustrated where no record</span><button type="button" id="allSources">Sources</button>', '<span class="illus">Illustrated where no record</span><a href="../pilot/center/">Center photos · Commons / Mapillary</a> · <a href="../../data/arlington/pilot/freeman/LICENSE.txt">Photos © martinlaird / Mapillary · CC BY-SA</a><button type="button" id="allSources">Sources</button>');
+      patch('const illustrated = rec.illustration ?', 'const roofNote=rec.roofEvidence ? `<p class="small"><strong>LiDAR-fitted main roof</strong> · ${rec.roofEvidence.source_year}, ${rec.roofEvidence.points} sampled roof returns. ${rec.roofEvidence.floor_model ? rec.roofEvidence.floor_model.levels + " full-storey lines inferred / assessor-compatible; not photo-observed. " : ""}<a href="../accuracy/">Town-wide coverage and review flags ↗</a>. Original footprint and source height retained; exact roof details remain approximate.</p>` : "";\n    const pilotNote=pilotEvidence(rec,esc);\n    const illustrated = rec.illustration ?');
       patch('const title = rec.address ?', 'const title = rec.landmark ? esc(rec.landmark) : rec.address ?');
       patch('`</dl><dl class="height"><dt>Height</dt><dd>${h}</dd></dl>', '`</dl><dl class="height"><dt>Height</dt><dd>${h}</dd></dl>${pilotNote}${roofNote}');
       code=code.replace('const MAP = "../map/";','const MAP = "../atlas.html";');
@@ -103,16 +103,11 @@ let html=read('medford/walk/index.html').replaceAll('Medford','Arlington').repla
   .replace('<h3>Transit</h3>','').replace('<h3>Civic reports</h3>','')
   .replace('A height comes from the Town of Arlington GIS <code>HEIGHT</code> field and is shown only where the City set is on.','Heights use the retained USGS LiDAR estimates and normalized Arlington TopHeight minus BaseElev. The per-record basis appears in its card.')
   .replace('City of Arlington layers','Arlington heights & trees')
-  .replace('<p id="sources" class="small"></p>','<p><a href="../accuracy/">Town-wide roof improvements ↗</a> · <a href="../pilot/center/">Arlington Center · photo evidence ↗</a> · <a href="../pilot/freeman/">Freeman Street · 20-house photo pilot ↗</a></p><p id="sources" class="small"></p>')
+  .replace('<p id="sources" class="small"></p>','<p><a href="../accuracy/">Town-wide roof improvements ↗</a> · <a href="../pilot/center/">Arlington Center · photo evidence ↗</a></p><p id="sources" class="small"></p>')
   .replace('</head>','<style>#departures,#live-label,#live-note,#reportsButton,#reportsButton+p{display:none!important}#searchbox:focus-within{z-index:4}</style></head>');
 writeFileSync(resolve(output,'arlington/walk/index.html'),html);
 cpSync(resolve(root,'medford/walk/walk.css'),resolve(output,'arlington/walk/walk.css'));
 cpSync(resolve(root,'data/arlington'),resolve(output,'data/arlington'),{recursive:true});
-const pilot=JSON.parse(read('data/arlington/pilot/freeman/pilot.json'));
-mkdirSync(resolve(output,'arlington/pilot/freeman'),{recursive:true});
-writeFileSync(resolve(output,'arlington/pilot/freeman/index.html'),pilotPage(pilot));
-for(const [source,name] of [['freeman-before.png','comparison-before.png'],['freeman-after.png','comparison-after.png']])
-  cpSync(resolve(root,'docs/arlington',source),resolve(output,'arlington/pilot/freeman',name));
 const center=JSON.parse(read('data/arlington/pilot/center/catalogue.json'));
 mkdirSync(resolve(output,'arlington/pilot/center'),{recursive:true});
 writeFileSync(resolve(output,'arlington/pilot/center/index.html'),centerPage(center));
@@ -122,7 +117,7 @@ mkdirSync(resolve(output,'arlington/accuracy'),{recursive:true});
 writeFileSync(resolve(output,'arlington/accuracy/index.html'),accuracyPage(JSON.parse(read('data/arlington/accuracy/report.json'))));
 const walkManifest=JSON.parse(read('data/arlington/walk/manifest.json'));
 const pilotView=JSON.parse(views)['freeman-pilot'];
-walkManifest.places.push({key:'freeman-pilot',name:'Freeman Street · photo pilot',point:[Math.round(pilotView.x*10),Math.round(pilotView.y*10)],source:'../pilot/freeman/'});
+walkManifest.places.push({key:'freeman-pilot',name:'Freeman Street',point:[Math.round(pilotView.x*10),Math.round(pilotView.y*10)]});
 writeFileSync(resolve(output,'data/arlington/walk/manifest.json'),JSON.stringify(walkManifest));
 cpSync(resolve(root,'arlington/pipeline/public/data/manifest.json'),resolve(output,'data/arlington/source-manifest.json'));
 writeFileSync(resolve(output,'THIRD_PARTY_LICENSES.txt'),license);

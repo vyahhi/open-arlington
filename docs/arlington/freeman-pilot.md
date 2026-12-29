@@ -1,6 +1,6 @@
 # Freeman Street: 20-house pilot
 
-Live evidence page: https://vyahhi.github.io/open-arlington/arlington/pilot/freeman/
+Photo evidence and attribution appear in the existing Walk building cards; there is no separate public Freeman page.
 Walk: https://vyahhi.github.io/open-arlington/arlington/walk/#freeman-pilot
 
 The existing OpenMedford application, shared Cambridge renderer and controls remain the application. No second scene, renderer or walking system was introduced. All shared upstream files remain unchanged on disk. Guarded build adapters attach a bounded data overlay and route two supported roof profiles through the existing shell mesh builder.
@@ -27,6 +27,6 @@ Whole-building visual floors are separate from raw assessor storey fields, espec
 
 `npm ci && npm run build` uses included data and needs no GIS downloads or API key. `npm run pilot:data` regenerates the catalogue from the versioned snapshot, references and observations using the local Python environment. `npm run data` regenerates the upstream contracts and then the pilot catalogue.
 
-The evidence page links each source record and two **identical street viewpoints**: `?pilot=freeman` enables the overlay, and `?pilot=off` uses the original seeded illustration. The overlay is on by default for these 20 houses; all other buildings keep upstream plans. The new Places entry opens Freeman Street. All photo files are hosted with the site, so opening the pilot makes no third-party runtime requests.
+The Walk retains shared comparison viewpoints: `?pilot=freeman` enables the overlay, and `?pilot=off` uses the original seeded illustration. The appearance overlay is on by default for these 20 houses; town-wide fitted roofs remain active elsewhere. The Freeman Street Places entry opens the Walk directly. All photo files are hosted with the site, so opening the pilot makes no third-party runtime requests.
 
-Checks verify 20 unique main-building identities, original GIS/height/assessor values, safe viewpoints, seven image checksums and licences, two faithful clipped roof profiles, unchanged non-pilot paint and source heights, source cards, comparison links, filtering and successful photo loading. Desktop and phone viewport checks exercise the existing application. Phone viewport checks do not establish real-device performance or independent facade accuracy.
+Checks verify 20 unique main-building identities, original GIS/height/assessor values, safe viewpoints, seven image checksums and licences, two faithful clipped roof profiles, unchanged non-pilot paint and source heights, inline source cards, comparison views and successful photo loading. Desktop and phone viewport checks exercise the existing application. Phone viewport checks do not establish real-device performance or independent facade accuracy.

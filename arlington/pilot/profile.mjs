@@ -3,7 +3,8 @@ import center from '../../data/arlington/pilot/center/catalogue.json' with {type
 import {measuredPlan} from './geometry.mjs';
 import {prepareLandmark} from './center/landmarks.mjs';
 import {fittedRoof,measuredRoofRecord} from '../accuracy/roofs.mjs';
-const byRow=new Map([...pilot.houses.map(h=>({...h,pilot_key:'freeman',pilot_title:'Freeman Street photo pilot',photo_dates:['2019-12-18']})),...center.buildings].map(h=>[h.row,h]));
+const photos=new Map(pilot.photos.map(p=>[p.id,p]));
+const byRow=new Map([...pilot.houses.map(h=>({...h,pilot_key:'freeman',pilot_title:'Freeman Street photo reference',photo_dates:['2019-12-18'],photo_reference:photos.get(h.photo)})),...center.buildings].map(h=>[h.row,h]));
 const enabled=typeof location==='undefined'||new URLSearchParams(location.search).get('pilot')!=='off';
 export function pilotForRow(row){return enabled?byRow.get(row)||null:null;}
 export function pilotLook(row){

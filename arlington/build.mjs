@@ -22,24 +22,28 @@ const plugin={name:'arlington-city-profile',setup(api){
     if(file==='sound.mjs')throw Error('Audio is not part of the Arlington build');
     const patch=(from,to)=>{if(!code.includes(from))throw Error('Upstream pilot hook changed: '+file+' '+from.slice(0,65));code=code.replace(from,to);};
     if(file==='fronts.mjs'){
-      code='import {businessInfo,businessClass} from "../../../arlington/businesses/profile.mjs";\nimport {assessorPorch} from "../../../arlington/assessor/profile.mjs";\nimport {pilotForRow,pilotLook,pilotSegments} from "../../../arlington/pilot/profile.mjs";\n'+code;
+      code='import {streetSegments,segmentProfile} from "../../../arlington/streets/profile.mjs";\nimport {businessInfo,businessClass} from "../../../arlington/businesses/profile.mjs";\nimport {assessorPorch} from "../../../arlington/assessor/profile.mjs";\nimport {pilotForRow,pilotLook,pilotSegments} from "../../../arlington/pilot/profile.mjs";\n'+code;
       patch('return {loc, use, address:', 'return businessInfo(row,{pilot:pilotForRow(row), loc, use, address:');
       patch('useDesc: json.uses[useDesc], main: !!s[1], share: s[2]};', 'useDesc: json.uses[useDesc], main: !!s[1], share: s[2]});');
       patch('export function classOf(info, area) {','export function classOf(info, area) {\n  const mapped=businessClass(info,null);if(mapped)return mapped;');
       patch('export function lookOf(row, cls, info) {','export function lookOf(row, cls, info) {\n  if(info?.business?.preserve_body)cls=info.assessor_front;');
       patch('flatTint: 0.62 + ((seed >>> 20) % 10) * 0.025,','flatTint: 0.62 + ((seed >>> 20) % 10) * 0.025, ...pilotLook(row),');
-      patch('  return out;\n}\n\n/** Upper-storey window bays', '  return pilotSegments(p,out);\n}\n\n/** Upper-storey window bays');
+      patch('  return out;\n}\n\n/** Upper-storey window bays', '  return streetSegments(p,pilotSegments(p,out));\n}\n\n/** Upper-storey window bays');
+      patch('      const i0 = Math.floor(Math.min(s.x0, s.x1) / cell)', '      Object.assign(s,segmentProfile(s));\n      const i0 = Math.floor(Math.min(s.x0, s.x1) / cell)');
+      patch('name: s.name, major: s.major, square: 1 - along}', 'name: s.name, major: s.major, square: 1 - along, surface_ft:s.surface_ft, sidewalk_ft:ex*(my-s.y0)-ey*(mx-s.x0)>0?s.left_ft:s.right_ft}');
       patch('export function roofOf(cls, info, box, seed) {','export function roofOf(cls, info, box, seed) {\n  if(info?.pilot?.observations.roof_form) return {form:info.pilot.observations.roof_form,pitch:info.pilot.observations.roof_form === "hip" ? 0.28 : 0.72};');
       patch('  const style = info?.style || "";', '  if(info?.business?.preserve_body)cls=info.assessor_front;\n  const style = info?.style || "";');
       patch('let levels = info && info.main && info.stories >= 1 ? Math.floor(info.stories + 0.01) : 0;', 'let levels = info?.pilot?.observations.full_storeys || (info && info.main && info.stories >= 1 ? Math.floor(info.stories + 0.01) : 0);');
-      patch('export function porchLevels(p) {','export function porchLevels(p) {\n  const observed=p.info?.pilot?.observations.porch_tiers;\n  if(observed != null){const w=p.walls[p.front];return w && p.look.kind === "wood" && w.len >= 15 && w.streetD >= 25 && bays(w).n >= 2 ? Math.min(observed,p.levels) : 0;}');
+      patch('export function porchLevels(p) {','export function porchLevels(p) {\n  if(p.walls[p.front]?.frontClearance<6)return 0;\n  const observed=p.info?.pilot?.observations.porch_tiers;\n  if(observed != null){const w=p.walls[p.front];return w && p.look.kind === "wood" && w.len >= 15 && w.streetD >= 25 && bays(w).n >= 2 ? Math.min(observed,p.levels) : 0;}');
+      patch('return Math.max(4.5, Math.min(6.5, (w.streetD || 30) - 19));','return Math.min(w.frontClearance==null?Infinity:Math.max(0,w.frontClearance-1),Math.max(4.5, Math.min(6.5, (w.streetD || 30) - 19)));');
       patch('  if (p.front < 0 || p.look.kind', '  const recorded=assessorPorch(p);if(recorded!==null)return recorded;\n  if (p.front < 0 || p.look.kind');
       patch('    for (const g of segs) {','    for (const g of segs) {\n      if(s[5]!=null&&g.p.row!==s[5])continue;');
     }
     if(file==='buildings.mjs'){
-      code='import {decorateBusiness,businessRecord,businessForRow} from "../../../arlington/businesses/profile.mjs";\nimport {assessorWallTone} from "../../../arlington/assessor/profile.mjs";\nimport {decoratePilot,pilotRecord,pilotForRow} from "../../../arlington/pilot/profile.mjs";\n'+code;
-      patch('        p.front = frontWall(p, index);','        decoratePilot(p,b);decorateBusiness(p,b);\n        p.front = p.landmark?.front ?? frontWall(p, index);');
+      code='import {addressFront} from "../../../arlington/streets/profile.mjs";\nimport {facing} from "./fronts.mjs";\nimport {decorateBusiness,businessRecord,businessForRow} from "../../../arlington/businesses/profile.mjs";\nimport {assessorWallTone} from "../../../arlington/assessor/profile.mjs";\nimport {decoratePilot,pilotRecord,pilotForRow} from "../../../arlington/pilot/profile.mjs";\n'+code;
+      patch('        p.front = frontWall(p, index);','        decoratePilot(p,b);decorateBusiness(p,b);\n        p.front = addressFront(p,index,frontWall,facing);');
       patch('        // The storefront kind drawn from the assessor Style', '        Object.assign(p.record,pilotRecord(p),businessRecord(p));\n        // The storefront kind drawn from the assessor Style');
+      patch('Object.assign(p.record,pilotRecord(p),businessRecord(p));','Object.assign(p.record,pilotRecord(p),businessRecord(p),{streetEvidence:p.streetEvidence});');
       patch('if (fronts) for (const r of b.records) r.address = fronts.get(r.row)?.address || "";', 'if (fronts) for (const r of b.records) {r.address = fronts.get(r.row)?.address || ""; r.pilot=pilotForRow(r.row);r.business=businessForRow(r.row); }');
       patch('return look.finish === "brick" ? "#93503d" : look.finish === "tan" ? "#b89a74" : look.wall;', 'return assessorWallTone(row,look,pilotForRow(row));');
       code=code.replace('"OpenStreetMap (Map data (c) OpenStreetMap contributors, ODbL) on the shop front nearest each "','"OSM / Overture public place records (see per-listing provenance) on a frontage of the matched structure nearest each "');
@@ -47,6 +51,39 @@ const plugin={name:'arlington-city-profile',setup(api){
     if(file==='relief.mjs'){
       code='import {businessDisplay} from "../../../arlington/businesses/profile.mjs";\n'+code;
       patch('  const tag = sign ? sign.tag : "";', '  const tag = sign ? sign.tag : "";\n  const display=businessDisplay(sign);if(display!==null)return [SHOP,display];');
+    }
+    if(file==='data.mjs'){
+      code='import {configureStreets} from "../../../arlington/streets/profile.mjs";\n'+code;
+      patch('    await Promise.all(tasks);','    await Promise.all(tasks);\n    if(raw["city:street-profile"])raw["osm:streets"]=raw["city:street-profile"];\n    configureStreets(raw);');
+    }
+    if(file==='style.mjs'){
+      patch('export function roadWidth(tags) {','export function roadWidth(tags) {\n  const town=Number(tags["arlington:surface_ft"]);if(town>=10&&town<=90)return town;');
+    }
+    if(file==='streets.mjs'){
+      patch('({line, w: roadWidth(f.tags)})','({line, w: roadWidth(f.tags), recorded:!!f.tags["arlington:surface_ft"]})');
+      patch('fitRoad(rl.line, rl.w, walkGrid(), treesNear)','rl.recorded?widen(rl.line,rl.w):fitRoad(rl.line, rl.w, walkGrid(), treesNear)');
+      code=code.replace('road surface widened from OpenStreetMap centerlines to the City sidewalk edges','road surface derived from OSM centerlines, matched Town pavement widths or illustrative fallback; exact edges are not surveyed');
+    }
+    if(file==='life.mjs'){
+      code='import {inventoryPoles} from "../../../arlington/streets/profile.mjs";\n'+code;
+      patch('const lamper = lampPlanner(g,','const lamper = layers["city:street-poles"] ? inventoryPoles(layers["city:street-poles"]) : lampPlanner(g,');
+    }
+    if(file==='life-props.mjs'){
+      patch('  if (kind === "davit") {',`  if(kind==="decorative"){
+    parts.push(rod(THREE,[0,0,0],[0,12,0],.25,.16,0x353f38,s));
+    parts.push(rod(THREE,[0,0,0],[0,1,0],.52,.45,0x353f38,s));
+    parts.push(blob(THREE,[0,12.7,0],[1.1,1.35,1.1],0xfff0ce,s));
+    parts.push(blob(THREE,[0,14.1,0],[1.2,.22,1.2],0x353f38,s));
+    return {geometry:mergeGeometries(THREE,parts),head:[0,12.7,0],wire:null};
+  }
+  if (kind === "davit") {`);
+      patch('  // Cobra-head lamp on a short upswept arm, facing the street.','  if(kind==="utility-bare")return {geometry:mergeGeometries(THREE,parts),head:null,wire:null};\n  // Cobra-head lamp on a short upswept arm, facing the street.');
+      patch('const kindOf = l => (l.kind === "utility"','const kindOf = l => (l.recorded?l.kind:l.kind === "utility"');
+      patch('for (const kind of ["davit", "utility"])','for (const kind of ["davit", "utility", "utility-bare", "decorative"])');
+      patch('      heads.push([l.x + l.u * model.head[0]', '      if(model.head)heads.push([l.x + l.u * model.head[0]');
+      patch('    mesh.castShadow = true;','    mesh.userData.inventory=list.filter(l=>l.recorded).map(l=>({id:l.source,x:l.x,y:l.y,kind:l.kind}));\n    mesh.castShadow = true;');
+      patch('    for (const a of list) {','    for (const a of list.filter(l=>!l.recorded)) {');
+      patch('  // Lit at dusk: a glow on the lens', '  if(!heads.length)return label(group,LIFE_ILLUSTRATIONS.lamps);\n  // Lit at dusk: a glow on the lens');
     }
     if(file==='search.mjs'){
       code='import {businessSearchRows} from "../../../arlington/businesses/profile.mjs";\n'+code;
@@ -81,6 +118,7 @@ const plugin={name:'arlington-city-profile',setup(api){
       patch('`</dl><dl class="height"><dt>Height</dt><dd>${h}</dd></dl>', '`</dl><dl class="height"><dt>Height</dt><dd>${h}</dd></dl>${pilotNote}${roofNote}');
       patch('${pilotNote}${roofNote}', '${pilotNote}${roofNote}${assessorEvidence(rec,esc)}');
       patch('${assessorEvidence(rec,esc)}','${assessorEvidence(rec,esc)}${businessEvidence(rec,esc)}');
+      patch('${businessEvidence(rec,esc)}','${businessEvidence(rec,esc)}${rec.streetEvidence?`<p class="small">Entrance side inferred from the assessor address street: ${esc(rec.streetEvidence.matched_street)}. Door and porch positions remain illustrative.</p>`:""}');
       patch('      if (it.kind === "Address") {','      if(it.kind==="Business"){state.place=null;mv().goTo(it.x,it.y,it.heading||0);showInfo(businessCard(it.business,esc));}\n      else if (it.kind === "Address") {');
       patch('${it.kind}</small>', '${it.kind}${it.detail?" · "+esc(it.detail):""}</small>');
       patch('key === m.start.place ? m.start.heading_deg || 0 : 0','key === m.start.place ? m.start.heading_deg || 0 : p.heading_deg || 0');
@@ -91,6 +129,7 @@ const plugin={name:'arlington-city-profile',setup(api){
       code=code.replace('Structure · MassGIS records','Structure · Arlington / MassGIS records');
       code=code.replace('"Transit: MBTA, approximate",','"Transit is not loaded in this Arlington snapshot",');
       patch('$("#sources").textContent = "Sources: " + all.join(" · ");','$("#sources").textContent = "Sources: " + all.join(" · ");\n    $("#sources").insertAdjacentHTML("beforeend",` · <a href="../../data/arlington/businesses/LICENSE.txt">Business data: OSM / Overture · sources and licences</a>`);');
+      patch('Business data: OSM / Overture · sources and licences</a>','Business data: OSM / Overture · sources and licences</a> · <a href="../../data/arlington/streets/NOTICE.txt">Town streets / poles · methods and terms</a>');
       code=code.replace('"Structures, parcels and addresses: MassGIS"','"Structures: MassGIS and Arlington GIS; parcels and addresses: MassGIS"');
       code=code.replace('Outline: MassGIS Building Structures.','Outline: MassGIS or Town of Arlington GIS, identified in the source catalogue.');
     }
@@ -131,7 +170,8 @@ let html=read('medford/walk/index.html').replaceAll('Medford','Arlington').repla
   .replace(/app\.js\?v=[^"]+/,'app.js?v='+hash)
   .replace('<h3>Transit</h3>','').replace('<h3>Civic reports</h3>','')
   .replace('A height comes from the Town of Arlington GIS <code>HEIGHT</code> field and is shown only where the City set is on.','Heights use the retained USGS LiDAR estimates and normalized Arlington TopHeight minus BaseElev. The per-record basis appears in its card.')
-  .replace('City of Arlington layers','Arlington heights & trees')
+  .replace('Town of Arlington layers','Arlington heights, trees & streets')
+  .replace('Illustrated: the sky, light, surfaces, street widths, kerbs, wall colours, windows, posts and trees are illustration, not records. Choose Geometry to see the records alone.','Street layout uses Town widths and pole locations where available. Building fronts, sidewalk edges and remaining details are approximate. Choose Geometry to see source building masses.')
   .replace('<p id="sources" class="small"></p>','<p><a href="../accuracy/">Town-wide roof improvements ↗</a> · <a href="../pilot/center/">Arlington Center · photo evidence ↗</a></p><p id="sources" class="small"></p>')
   .replace('</head>','<style>#departures,#live-label,#live-note,#reportsButton,#reportsButton+p{display:none!important}#searchbox:focus-within{z-index:4}@media(max-width:790px){#info{top:calc(var(--arlington-bar-bottom,158px) + 8px);max-height:calc(100dvh - var(--arlington-bar-bottom,158px) - 210px)}}</style></head>');
 writeFileSync(resolve(output,'arlington/walk/index.html'),html);

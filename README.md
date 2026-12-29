@@ -48,8 +48,9 @@ On macOS, browser checks use installed Chrome with ANGLE Metal. Phone tests emul
 - 10,927 planted public shade trees without removal dates, retaining species, recorded height and trunk diameter.
 - 13,787 background LiDAR canopy peaks after suppressing nearby duplicate inventory crowns.
 - 186 Walk tiles, USGS terrain and separately attributed OpenStreetMap streets, paths, parks and water.
+- Town-informed widths for 683 road sections, 6,243 recorded pole positions and address-street entrance orientation for 10,968 building plans; 1,507 selected fronts changed. See [street-data methods](docs/arlington/street-data-pass.md).
 
-Inferred sidewalks, furniture, people, vehicles and crown widths are **illustration**. Facades use supported FY2026 assessor house forms and available exterior attributes, with remaining fields generic. The explicitly dated Freeman/Center observations take precedence, alongside 836 compatible fitted main roofs across town. The Center church tower has a separate OSM/LiDAR-supported height envelope; its tier proportions remain approximate. Another 168 accepted profiles are withheld by terrain/floor/plan guards. Window placement, paint shades, exact porch dimensions, compound roof details and hidden elevations remain illustrative. Geometry mode shows the retained source masses. No audio or external runtime services are included.
+Derived sidewalk edges, furniture models, people, vehicles and crown widths are **illustration**. Facades use supported FY2026 assessor house forms and available exterior attributes, with remaining fields generic. The explicitly dated Freeman/Center observations take precedence, alongside 836 compatible fitted main roofs across town. The Center church tower has a separate OSM/LiDAR-supported height envelope; its tier proportions remain approximate. Another 168 accepted profiles are withheld by terrain/floor/plan guards. Window placement, paint shades, exact porch dimensions, compound roof details and hidden elevations remain illustrative. Geometry mode shows the retained source masses. No audio or external runtime services are included.
 
 ## Pipeline and upstream
 

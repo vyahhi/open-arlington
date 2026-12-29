@@ -4,6 +4,8 @@
 
 Live: **[vyahhi.github.io/open-arlington/](https://vyahhi.github.io/open-arlington/)** · [Atlas](https://vyahhi.github.io/open-arlington/arlington/atlas.html)
 
+**[Automated town-wide roof pass](https://vyahhi.github.io/open-arlington/arlington/accuracy/)** — 836 compatible LiDAR-fitted gable roofs, up from two, plus 175 adjusted floor-line counts. An automated audit checks every accepted candidate and withholds 168 incompatible profiles. No new photos or manual photo review. [Method and limits](docs/arlington/automatic-accuracy.md).
+
 **[Arlington Center · opening-block photo pass](https://vyahhi.github.io/open-arlington/arlington/pilot/center/)** — five buildings around the unchanged default walking start: two storefront buildings, the historic church, Town Hall and Robbins Library. Open photographs steer materials and principal facades. A separately attributed OSM/USGS component restores the church's roughly 91-foot tower, omitted by the older native roofprint. [Method and limits](docs/arlington/center-pilot.md).
 
 **[Freeman Street · 20-house photo pilot](https://vyahhi.github.io/open-arlington/arlington/pilot/freeman/)** — seven attributed, openly licensed 2019 Mapillary photos steer siding, broad colours, gables, full-storey counts and supported porch tiers. Two main roofs use our retained 2021 LiDAR gable fits. Each house links to its photo, source record and the original illustration for comparison. [Method and limits](docs/arlington/freeman-pilot.md).
@@ -43,7 +45,7 @@ On macOS, browser checks use installed Chrome with ANGLE Metal. Phone tests emul
 - 13,787 background LiDAR canopy peaks after suppressing nearby duplicate inventory crowns.
 - 186 Walk tiles, USGS terrain and separately attributed OpenStreetMap streets, paths, parks and water.
 
-Inferred sidewalks, furniture, people, vehicles and crown widths are **illustration**. Facades and roof forms are generic except for the explicitly dated Freeman and Center observations and two Freeman fitted main roofs. The Center church tower has a separate OSM/LiDAR-supported height envelope; its tier proportions remain approximate. The other 1,002 fitted profiles remain in the source snapshot. Window placement, paint shades, exact porch dimensions, compound roof details and hidden elevations remain illustrative. Geometry mode shows the retained source masses. No audio or external runtime services are included.
+Inferred sidewalks, furniture, people, vehicles and crown widths are **illustration**. Facades and roof forms are generic except for the explicitly dated Freeman/Center observations and 836 compatible fitted main roofs across town. The Center church tower has a separate OSM/LiDAR-supported height envelope; its tier proportions remain approximate. Another 168 accepted profiles are withheld by terrain/floor/plan guards. Window placement, paint shades, exact porch dimensions, compound roof details and hidden elevations remain illustrative. Geometry mode shows the retained source masses. No audio or external runtime services are included.
 
 ## Pipeline and upstream
 

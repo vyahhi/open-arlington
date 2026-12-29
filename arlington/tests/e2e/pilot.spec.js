@@ -3,7 +3,7 @@ import {readFileSync} from 'node:fs';
 const pilot=JSON.parse(readFileSync(new URL('../../../data/arlington/pilot/freeman/pilot.json',import.meta.url)));
 async function ready(page){await page.waitForFunction(()=>window.arlingtonWalk?.ready&&window.arlingtonWalk.stats().settled&&!window.arlingtonWalk.covered);await expect(page.locator('#cover')).toBeHidden();}
 
-test('Freeman overlay changes only the selected houses and uses accepted roofs in the upstream scene',async({page},info)=>{
+test('Freeman photo appearances stay scoped while town-wide fitted roofs share the upstream scene',async({page},info)=>{
  const errors=[],bad=[];page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')errors.push(m.text())});page.on('response',r=>{if(r.status()>=400)bad.push(r.url())});
  await page.goto('/arlington/walk/?pilot=off#freeman-pilot');await ready(page);
  await expect(page).toHaveURL(/[?&]pilot=off/);await page.reload();await ready(page);
@@ -13,9 +13,9 @@ test('Freeman overlay changes only the selected houses and uses accepted roofs i
  await page.goto('/arlington/walk/?pilot=freeman#freeman-pilot');await ready(page);
  await page.waitForFunction(()=>arlingtonWalk.modules.buildings.plans().filter(p=>p.info?.pilot).length===20);
  const changed=await page.evaluate(()=>arlingtonWalk.modules.buildings.plans().map(p=>({row:p.row,wall:p.look.wall,finish:p.look.finish,top:p.top,levels:p.levels,pilot:!!p.info?.pilot,measured:!!p.roof.measured,recordPilot:!!p.record.pilot,roof:p.roof.form})));
- expect(changed.filter(p=>p.measured)).toHaveLength(2);expect(changed.filter(p=>p.pilot)).toHaveLength(20);
+ expect(changed.filter(p=>p.measured&&p.pilot)).toHaveLength(2);expect(changed.filter(p=>p.measured&&!p.pilot).length).toBeGreaterThan(0);expect(changed.filter(p=>p.pilot)).toHaveLength(20);
  for(const p of changed.filter(p=>p.pilot)){const h=pilot.houses.find(h=>h.row===p.row);expect(p.wall).toBe(h.observations.wall);expect(p.finish).toBe(h.observations.finish);expect(p.levels).toBe(2);expect(p.recordPilot).toBe(true);expect(p.roof).toBe('gable');}
- for(const p of original){const after=changed.find(x=>x.row===p.row);if(after&&!after.pilot)expect({row:after.row,wall:after.wall,finish:after.finish,top:after.top,levels:after.levels}).toEqual(p);if(after)expect(after.top).toBeCloseTo(p.top,5);}
+ for(const p of original){const after=changed.find(x=>x.row===p.row);if(after&&!after.pilot){expect(after.wall).toBe(p.wall);expect(after.finish).toBe(p.finish);if(!after.measured)expect(after.levels).toBe(p.levels);}if(after)expect(after.top).toBeCloseTo(p.top,5);}
  await page.screenshot({path:`test-results/${info.project.name}-freeman-after.png`});
  await page.locator('#roof').click();await ready(page);await page.screenshot({path:`test-results/${info.project.name}-freeman-roofs.png`});
  expect(errors).toEqual([]);expect(bad).toEqual([]);

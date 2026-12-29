@@ -9,11 +9,11 @@ test('Center corrections load by default in the upstream scene, preserve height 
  await page.screenshot({path:`test-results/${info.project.name}-center-before.png`});
  await page.goto('/arlington/walk/');await ready(page);
  await page.waitForFunction(()=>arlingtonWalk.modules.buildings.plans().filter(p=>p.info?.pilot?.pilot_key==='center').length===5);
- const after=await page.evaluate(()=>({state:{x:arlingtonWalk.state.x,y:arlingtonWalk.state.y,heading:arlingtonWalk.state.heading},plans:arlingtonWalk.modules.buildings.plans().map(p=>({row:p.row,top:p.top,levels:p.levels,finish:p.look.finish,wall:p.look.wall,pilot:p.info?.pilot?.pilot_key,landmark:p.landmark?.kind,facets:p.roof.curated?.length||0,address:p.record.address,publicAddress:p.record.publicAddress,roof:p.roof.form}))}));
+ const after=await page.evaluate(()=>({state:{x:arlingtonWalk.state.x,y:arlingtonWalk.state.y,heading:arlingtonWalk.state.heading},plans:arlingtonWalk.modules.buildings.plans().map(p=>({row:p.row,top:p.top,levels:p.levels,finish:p.look.finish,wall:p.look.wall,pilot:p.info?.pilot?.pilot_key,landmark:p.landmark?.kind,facets:p.roof.curated?.length||0,address:p.record.address,publicAddress:p.record.publicAddress,roof:p.roof.form,measured:!!p.roof.measured}))}));
  expect(after.state).toEqual(original.state);expect(after.state.x).toBe(2874.7);expect(after.state.y).toBe(-96.8);
  for(const h of catalog.buildings){const p=after.plans.find(p=>p.row===h.row);expect(p.pilot).toBe('center');expect(p.levels).toBe(h.observations.full_storeys);expect(p.finish).toBe(h.observations.finish);expect(p.wall).toBe(h.observations.wall);expect(p.address).toBe(h.address);if(h.observations.landmark)expect(p.facets).toBeGreaterThan(30);}
  const library=after.plans.find(p=>p.publicAddress==='700 Massachusetts Avenue');expect(library.address).toBe('680 MASS AVE');
- for(const p of original.plans){const a=after.plans.find(a=>a.row===p.row);if(a){expect(a.top).toBeCloseTo(p.top,5);if(!a.pilot)expect({row:a.row,top:a.top,levels:a.levels,finish:a.finish,wall:a.wall}).toEqual(p);}}
+ for(const p of original.plans){const a=after.plans.find(a=>a.row===p.row);if(a){expect(a.top).toBeCloseTo(p.top,5);if(!a.pilot){expect(a.finish).toBe(p.finish);expect(a.wall).toBe(p.wall);if(!a.measured)expect(a.levels).toBe(p.levels);}}}
  await page.screenshot({path:`test-results/${info.project.name}-center-after.png`});
  await page.goto('/arlington/walk/?pilot=center#2880,-185,322');await page.reload();await ready(page);await page.screenshot({path:`test-results/${info.project.name}-center-church.png`});
  await page.goto('/arlington/walk/?pilot=center#2950,-125,190');await page.reload();await ready(page);await page.screenshot({path:`test-results/${info.project.name}-center-landmarks.png`});

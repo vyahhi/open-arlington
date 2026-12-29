@@ -4,13 +4,14 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "node arlington/build.mjs",
+    "build": "node arlington/accuracy/audit.mjs && node arlington/build.mjs",
     "dev": "python3 -m http.server 5182 --bind 127.0.0.1 --directory dist",
     "test": "node --test arlington/pipeline/tests/*.test.js arlington/tests/*.test.mjs",
     "test:e2e": "playwright test",
     "data": ".venv/bin/python arlington/build_data.py && .venv/bin/python arlington/pilot/build_pilot.py && .venv/bin/python arlington/pilot/center/build_catalogue.py",
     "pilot:data": ".venv/bin/python arlington/pilot/build_pilot.py && .venv/bin/python arlington/pilot/center/build_catalogue.py",
-    "center:measure": ".venv/bin/python arlington/pilot/center/measure_tower.py"
+    "center:measure": ".venv/bin/python arlington/pilot/center/measure_tower.py",
+    "accuracy:audit": "node arlington/accuracy/audit.mjs"
   },
   "dependencies": {
     "three": "0.180.0",

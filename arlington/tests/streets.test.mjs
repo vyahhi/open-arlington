@@ -62,5 +62,5 @@ test('town-wide building-front audit preserves body, roofs and all photo overrid
   const report=json('data/arlington/streets/report.json');assert.equal(report.building_fronts.front_changed,1507);
   assert.equal(report.building_fronts.photo_front_preserved,25);assert.equal(report.building_fronts.roof_and_body_preserved,report.building_fronts.planned);
   assert.ok(report.building_fronts.address_street_matched>10000);
-  const m=json('data/arlington/walk/manifest.json');for(const key of ['sidewalks','street-profile','street-poles'])assert.ok(m.city.layers.find(r=>r.key===key&&r.path.startsWith('data/arlington/streets/')));
+  const m=json('data/arlington/walk/manifest.json');for(const key of ['sidewalks','street-profile','street-poles'])assert.ok(m.city.layers.find(r=>r.key===key&&/^data\/arlington\/(streets|environment)\//.test(r.path)));
 });

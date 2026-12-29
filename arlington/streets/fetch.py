@@ -4,11 +4,14 @@ import datetime
 import hashlib
 import json
 from pathlib import Path
+import sys
+sys.path.insert(0,str(Path(__file__).resolve().parents[2]))
+from cities import load
+CITY=load("arlington")
 from urllib.parse import urlencode
 from urllib.request import urlopen
 
 CACHE = Path.home()/'Library/Caches/open-arlington/streets'
-BASE = 'https://services2.arcgis.com/s1Sh73K7qtP9JdrG/arcgis/rest/services/'
 FIELDS = {
     'Arlington_Roads': 'OBJECTID,Name_Full,Name_Abbr,Class,Facility,Num_Lanes,Surface_Wd,ROW_Width,LT_Sidewalk,RT_Sidewalk,Med_Width,Operation,Muni_ID'.split(','),
     'Arlington_Street_Poles': 'OBJECTID,pole_id,pole_use,street,town,height,material,lt_type,lt_bulb,ped_signal,traffic_lt,is_utility'.split(','),
@@ -26,7 +29,7 @@ def get(url):
 def fetch(cache):
     cache.mkdir(parents=True, exist_ok=True)
     for name, fields in FIELDS.items():
-        url = BASE+name+'/FeatureServer/0'
+        url = next(r.download for r in CITY.streetscape.sources.values() if r.name==name)
         meta = get(url+'?f=json')
         ids = sorted(get(url+'/query?'+urlencode({'f':'json','where':'1=1','returnIdsOnly':'true'}))['objectIds'])
         features = []

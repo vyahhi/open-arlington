@@ -14,7 +14,8 @@
     "streets:data": ".venv/bin/python arlington/streets/assemble.py && node arlington/streets/audit.mjs",
     "openings:data": ".venv/bin/python arlington/openings/assemble.py && node arlington/openings/audit.mjs",
     "center:measure": ".venv/bin/python arlington/pilot/center/measure_tower.py",
-    "accuracy:audit": "node arlington/accuracy/audit.mjs"
+    "accuracy:audit": "node arlington/accuracy/audit.mjs",
+    "environment:data": ".venv/bin/python arlington/environment/assemble.py && .venv/bin/python arlington/environment/trees.py"
   },
   "dependencies": {
     "three": "0.180.0",

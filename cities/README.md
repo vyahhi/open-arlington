@@ -2,7 +2,7 @@
 
 A profile holds everything one city's build needs: the map origin, each source layer with its URL, date, expected rows and checksum, the output names and a few labels. The shared build scripts read these values through `cities.load()`. They hold no city's values themselves.
 
-Two profiles exist: [cambridge.py](cambridge.py) and [medford.py](medford.py). Cambridge is the default, so every command that worked before profiles still works and writes the same bytes.
+Three profiles exist: [cambridge.py](cambridge.py), [medford.py](medford.py) and [arlington.py](arlington.py). Cambridge remains the default. Arlington's retained-snapshot adapters and street environment pipeline read its `town`, `grid` and `streetscape` sections; see [the Arlington method](../docs/arlington/pedestrian-environment.md). The JavaScript build reads a small JSON export through `python3 -m cities._export --city arlington`.
 
 Medford is built from MassGIS statewide layers, not from City downloads like Cambridge's. Its profile has a `town` section and leaves out the Cambridge-shaped sections (`parcels`, `footprints`, `streets`, `street_publisher`, `atlas`). A command that reads a section a profile leaves out stops and names the section, before it writes anything. The Medford builders live in [massgis/](../massgis/).
 

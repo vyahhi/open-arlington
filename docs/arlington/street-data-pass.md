@@ -30,7 +30,7 @@ Bare utility poles have no invented cobra head or lamp glow. Decorative inventor
 
 ## Reproduce and verify
 
-`npm ci && npm run build` uses the versioned derivative data without live services or raw downloads. `npm run streets:data` reassembles from `~/Library/Caches/open-arlington/streets/`; `arlington/streets/fetch.py` explicitly refreshes allowlisted source attributes. HTTP errors stop acquisition; there is no access-control bypass. After a general `npm run data` rebuild, rerun `npm run streets:data` to regenerate inventory layer references against that graph.
+`npm ci && npm run build` uses the versioned derivative data without live services or raw downloads. `npm run streets:data` reassembles from `~/Library/Caches/open-arlington/streets/`; `arlington/streets/fetch.py` explicitly refreshes allowlisted source attributes. HTTP errors stop acquisition; there is no access-control bypass. After a general `npm run data` rebuild, rerun `npm run streets:data`, `npm run environment:data` and `npm run openings:data` to restore the inventory, pedestrian environment and facade references. See [the pedestrian environment pass](pedestrian-environment.md).
 
 The source allowlists exclude ownership, editors, contacts and private notes. Both Town layers' captured copyright fields are blank; no named open-data licence is asserted. Metadata, factual-attribute attribution and the ODbL terms for the OSM-derived database remain separate from MIT application code. See [the published notice](../../data/arlington/streets/NOTICE.txt), [machine-readable source/matching/front audit](../../data/arlington/streets/report.json) and `profiles.json` for per-way Town record references and retained factual fields.
 

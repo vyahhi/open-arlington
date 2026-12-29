@@ -4,10 +4,14 @@ import {build} from 'esbuild';
 import {readFileSync,writeFileSync,mkdirSync,cpSync,rmSync} from 'node:fs';
 import {resolve,relative} from 'node:path';
 import {createHash} from 'node:crypto';
+import {execFileSync} from 'node:child_process';
 import {centerPage} from './pilot/center/page.mjs';
 import {accuracyPage} from './accuracy/page.mjs';
 const root=resolve(import.meta.dirname,'..');
+const city=JSON.parse(execFileSync('python3',['-m','cities._export','--city','arlington'],{cwd:root,encoding:'utf8'}));
+if(!city.streetscape||city.grid.crs!=='EPSG:2249')throw Error('Arlington street profile missing or unsupported grid');
 const read=p=>readFileSync(resolve(root,p),'utf8');
+const dataVersion=createHash('sha256').update(read('data/arlington/walk/manifest.json')).update(readFileSync(resolve(root,'data/arlington/environment/canopy.json.gz'))).digest('hex').slice(0,12);
 const venueViews=JSON.parse(read('data/arlington/businesses/catalogue.json')).businesses.filter(r=>r.verified);
 const views=JSON.stringify({...JSON.parse(read('arlington/views.json')),...Object.fromEntries(venueViews.map(r=>[r.category==='cinema'?'capitol-theatre':'regent-theatre',{x:r.view[0],y:r.view[1],heading:r.view[2]}]))});
 const transforms=[];
@@ -87,15 +91,30 @@ const plugin={name:'arlington-city-profile',setup(api){
       patch('detailBay({width, height, kind: wood ? "wood" : "brick", style, quality: 0, trim: "#ffffff", accent: "#ffffff"}', 'detailBay({width, height, kind: wood ? "wood" : "brick", style, quality: 0, trim: "#ffffff", accent: "#ffffff",...openingMask(shape)}');
     }
     if(file==='data.mjs'){
+      code='import {pedestrianPaths,pedestrianNavigator} from "../../../arlington/environment/profile.mjs";\n'+code;
       code='import {configureStreets} from "../../../arlington/streets/profile.mjs";\n'+code;
       patch('    await Promise.all(tasks);','    await Promise.all(tasks);\n    if(raw["city:street-profile"])raw["osm:streets"]=raw["city:street-profile"];\n    configureStreets(raw);');
+      patch('    data.nav = data.streets.paths.length ? createNavigator(data.streets.paths) : null;','    data.nav = data.streets.paths.length ? createNavigator(data.streets.paths) : null;\n    data.pedPaths=pedestrianPaths(raw["city:walking"]);\n    data.pedNav=pedestrianNavigator(raw["city:walking"],createNavigator);');
+      for(let i=0;i<2;i++)patch('fetch(ROOT + path)',`fetch(ROOT + path + "?v=${dataVersion}")`);
+    }
+    if(file==='movement.mjs'){
+      code='import {movementNav,barrierFootprints} from "../../../arlington/environment/profile.mjs";\n'+code;
+      patch('const nav = () => ctx.data.nav;', 'const nav = () => movementNav(ctx.data,riding);');
+      patch('walls = createWalls(near);','walls = createWalls([...near,...barrierFootprints(ctx.data.layers["city:barriers"]||[],x,y,r)]);');
+      patch('    pos = road;\n    foot = null;\n    onLine();\n    turnToPath();\n    shownYaw', '    pos = road;\n    if(ctx.data.pedNav){foot=[x,y];line=null;shownYaw=yaw;shownTilt=tilt;ease=0;place();return;}\n    foot = null;\n    onLine();\n    turnToPath();\n    shownYaw');
+      patch('    riding = on;\n    ctx.emit("riding", on);','    const before=at();\n    riding = on;\n    clearTurn();pos=rail(before.x,before.y);foot=[before.x,before.y];line=null;\n    ctx.emit("riding", on);');
+      patch('        riding = false;\n        ctx.emit("riding", false);', '        setRiding(false);');
+      patch('if (!smooth) line = null;','if (!smooth || (!riding&&ctx.data.pedNav)) line = null;');
+      patch('const want = kept && major && (s.dx || s.dy) ? KEEP : 0;', 'const want = (riding||!ctx.data.pedNav) && kept && major && (s.dx || s.dy) ? KEEP : 0;');
+      code=code.replace('End of this street. Turn round, or tap the map to choose another street.','End of this path. Turn round, or tap the map to choose another route.').replace('A building is in the way.','A building or mapped barrier is in the way.');
     }
     if(file==='style.mjs'){
-      patch('export function roadWidth(tags) {','export function roadWidth(tags) {\n  const town=Number(tags["arlington:surface_ft"]);if(town>=10&&town<=90)return town;');
+      patch('export function roadWidth(tags) {','export function roadWidth(tags) {\n  const reconciled=Number(tags["arlington:draw_surface_ft"]);if(reconciled>=10&&reconciled<=120)return reconciled;\n  const town=Number(tags["arlington:surface_ft"]);if(town>=10&&town<=90)return town;');
     }
     if(file==='streets.mjs'){
       patch('({line, w: roadWidth(f.tags)})','({line, w: roadWidth(f.tags), recorded:!!f.tags["arlington:surface_ft"]})');
-      patch('fitRoad(rl.line, rl.w, walkGrid(), treesNear)','rl.recorded?widen(rl.line,rl.w):fitRoad(rl.line, rl.w, walkGrid(), treesNear)');
+      patch('fitRoad(rl.line, rl.w, walkGrid(), treesNear)','layers["city:walking"]||rl.recorded?widen(rl.line,rl.w):fitRoad(rl.line, rl.w, walkGrid(), treesNear)');
+      patch('if (f.kind !== "line" || f.tags.highway === "steps") continue;', 'if (f.kind !== "line" || f.tags.highway === "steps" || f.tags.footway === "crossing" || f.tags.bridge === "yes" || f.tags.tunnel === "yes") continue;');
       code=code.replace('road surface widened from OpenStreetMap centerlines to the City sidewalk edges','road surface derived from OSM centerlines, matched Town pavement widths or illustrative fallback; exact edges are not surveyed');
     }
     if(file==='life.mjs'){
@@ -134,6 +153,8 @@ const plugin={name:'arlington-city-profile',setup(api){
     // ---- roofs ----`);
     }
     if(file==='app.mjs'){
+      code='import {createEnvironment} from "../../../arlington/environment/profile.mjs";\n'+code;
+      patch('  modules.life = createLife(ctx);','  modules.life = createLife(ctx);\n  modules.environment=createEnvironment(ctx);');
       code=code.replace(/^import .*\b(createSound|createReports|medfordLocal)\b.*\n/gm,'');
       code=code.replace(/^  modules\.sound = W\.sound = createSound\(ctx\);\n/gm,'');
       code=code.replace(/^  modules\.sound\.wire\(\);\n/gm,'');
@@ -166,6 +187,7 @@ const plugin={name:'arlington-city-profile',setup(api){
       code=code.replace('"Transit: MBTA, approximate",','"Transit is not loaded in this Arlington snapshot",');
       patch('$("#sources").textContent = "Sources: " + all.join(" · ");','$("#sources").textContent = "Sources: " + all.join(" · ");\n    $("#sources").insertAdjacentHTML("beforeend",` · <a href="../../data/arlington/businesses/LICENSE.txt">Business data: OSM / Overture · sources and licences</a>`);');
       patch('Business data: OSM / Overture · sources and licences</a>','Business data: OSM / Overture · sources and licences</a> · <a href="../../data/arlington/streets/NOTICE.txt">Town streets / poles · methods and terms</a>');
+      patch('Town streets / poles · methods and terms</a>', 'Town streets / poles · methods and terms</a> · <a href="../../data/arlington/environment/NOTICE.txt">Sidewalks, crossings, fences & trees · methods</a>');
       code=code.replace('"Structures, parcels and addresses: MassGIS"','"Structures: MassGIS and Arlington GIS; parcels and addresses: MassGIS"');
       code=code.replace('Outline: MassGIS Building Structures.','Outline: MassGIS or Town of Arlington GIS, identified in the source catalogue.');
     }
@@ -181,13 +203,18 @@ const plugin={name:'arlington-city-profile',setup(api){
     if(file==='green-plan.mjs'){
       code=code.replace('id: t.id, name: t.name, i: out.length','id: t.id, name: t.name, h: t.height || undefined, w: t.height ? Math.min(44,Math.max(5,t.height*.42)) : undefined, i: out.length');
       code=code.replace('const sized = t.lidar != null ? {height: Math.round(t.h), crown: Math.round(t.w)} : {};','const sized = t.lidar != null ? {height: Math.round(t.h), crown: Math.round(t.w)} : t.h ? {height: Math.round(t.h),crown: Math.round(t.w),recordedHeight:true} : {};');
+      patch('  return {lidar: false, id: t.id,', '  return {crownDerived:!!t.crownDerived,lidar: false, id: t.id,');
     }
     if(file==='green.mjs'){
-      code=code.replace('const sized = t.height ?', 'const sized = t.recordedHeight ? `<p>Town inventory recorded height: ${esc(t.height)} ft. Crown width and shape are illustrative.</p>` : t.height ?');
-      code=code.replace('crown about ${esc(t.crown)} ft across, as detected.','crown width about ${esc(t.crown)} ft across is illustrative.');
+      code='import {applyTreeProfiles} from "../../../arlington/environment/profile.mjs";\n'+code;
+      patch('table = treeTable(data.trees || []);','table = treeTable(data.trees || []);\n    applyTreeProfiles(table,canopyDoc);');
+      code=code.replace('../../data/medford/walk/green/canopy.json.gz',`../../data/arlington/environment/canopy.json.gz?v=${dataVersion}`);
+      code=code.replace('const sized = t.height ?', 'const sized = t.recordedHeight ? `<p>Town inventory recorded height: ${esc(t.height)} ft. ${t.crownDerived?"Crown envelope about "+esc(t.crown)+" ft across, estimated from nearby 2021 LiDAR foliage; overlapping crowns unresolved.":"Crown width is illustrative."} Crown shape remains illustrative.</p>` : t.height ?');
+      code=code.replace('crown about ${esc(t.crown)} ft across, as detected.','local foliage envelope about ${esc(t.crown)} ft across, derived from sampled vegetation; not an individual-tree survey.');
+      code=code.replaceAll('height and width as recorded','height and derived foliage envelope; crown width approximate');
     }
     // Shared modules see local feet. These are the only geographic origin constants.
-    code=code.replaceAll('763000','746000').replaceAll('2978000','2977000');
+    code=code.replaceAll('763000',String(city.grid.origin[0])).replaceAll('2978000',String(city.grid.origin[1]));
     code=code.replaceAll('data/medford/','data/arlington/').replaceAll('medfordWalk','arlingtonWalk').replaceAll('medford-square','arlington-center')
       .replaceAll('City of Medford','Town of Arlington').replaceAll('Medford Square','Arlington Center').replaceAll('Medford','Arlington').replaceAll('Arlington maps none','no street-light inventory is included');
     transforms.push(relative(root,args.path));
@@ -255,5 +282,5 @@ location.replace(target);
 </script></html>`);
 writeFileSync(resolve(output,'arlington/README.md'),read('docs/arlington/data-and-methods.md'));
 writeFileSync(resolve(output,'arlington/walk/README.md'),read('docs/arlington/data-and-methods.md'));
-writeFileSync(resolve(output,'build-provenance.json'),JSON.stringify({upstream:'https://github.com/natea/OpenMedford',commit:'ea11a70fa5941bbb8d761645ad777114b2d0620e',entry:'medford/walk/src/app.mjs',inputs:Object.keys(result.metafile.inputs).sort(),cityAdapters:transforms.sort(),sha256:hash},null,2));
+writeFileSync(resolve(output,'build-provenance.json'),JSON.stringify({upstream:'https://github.com/natea/OpenMedford',commit:'ea11a70fa5941bbb8d761645ad777114b2d0620e',entry:'medford/walk/src/app.mjs',profile:{registry:'cities/arlington.py',name:city.name,grid:city.grid},dataVersion,inputs:Object.keys(result.metafile.inputs).sort(),cityAdapters:transforms.sort(),sha256:hash},null,2));
 console.log('Built OpenMedford renderer for Arlington: '+js.length+' bytes, '+Object.keys(result.metafile.inputs).length+' bundled modules');

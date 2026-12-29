@@ -24,8 +24,10 @@ from build_data import read_table
 from fetch_sources import SOURCES
 import zipfile
 
-OUT=ROOT/'data/arlington'
-SNAPSHOT=json.loads(gzip.decompress((PIPE/'public/data/atlas.json.gz').read_bytes()))
+from cities import load
+CITY=load('arlington')
+OUT=ROOT/CITY.town.out
+SNAPSHOT=json.loads(gzip.decompress((ROOT/CITY.streetscape.snapshot).read_bytes()))
 D=SNAPSHOT
 
 

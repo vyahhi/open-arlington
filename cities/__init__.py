@@ -212,6 +212,15 @@ ABSENT = object()
 
 
 @dataclass(frozen=True)
+class Streetscape:
+    """Audited inputs for a city's pedestrian/environment adapter, not Cambridge schemas."""
+    snapshot: str
+    out: str
+    cache: str
+    sources: dict[str, Layer]
+
+
+@dataclass(frozen=True)
 class Profile:
     name: str
     title: str
@@ -231,6 +240,7 @@ class Profile:
     walk_studies: tuple[int, ...] = ()   # rows of walk/memorial-buildings.json that Walk loads at startup
     traffic_pages: tuple[str, ...] = ()  # pages under viewer/ that street_build.py fills with the traffic bundle
     town: Town | None = None             # MassGIS town layers, for a city built from statewide data
+    streetscape: Streetscape | None = None
 
     def __post_init__(self):
         # A section left out stops any command that reads it, with the city and section named.

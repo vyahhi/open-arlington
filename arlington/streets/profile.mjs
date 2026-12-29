@@ -9,7 +9,7 @@ const key=(x0,y0,x1,y1)=>[x0,y0,x1,y1].map(v=>Math.round(v*10)).join(',');
 export function configureStreets(layers){
   segmentProfiles.clear();
   for(const f of layers['city:street-profile']||[]){
-    const width=f.tags['arlington:surface_ft'];if(!width)continue;
+    const width=f.tags['arlington:draw_surface_ft']||f.tags['arlington:surface_ft'];if(!width)continue;
     const parts=typeof f.g[0]==='number'?[f.g]:f.g;
     for(const line of parts)for(let k=0;k+3<line.length;k+=2){
       const [x0,y0,x1,y1]=line.slice(k,k+4).map(v=>v/10),left=f.tags['arlington:left_sidewalk_ft'],right=f.tags['arlington:right_sidewalk_ft'];

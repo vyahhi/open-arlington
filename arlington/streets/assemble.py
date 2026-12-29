@@ -12,7 +12,9 @@ from shapely.geometry import LineString, Point, Polygon
 from fetch import CACHE, FIELDS
 
 ROOT=Path(__file__).resolve().parents[2]
-OUT=ROOT/'data/arlington/streets'
+from cities import load as load_city
+CITY=load_city('arlington')
+OUT=ROOT/CITY.town.out/'streets'
 FT={ 'motorway':44,'trunk':40,'primary':40,'secondary':34,'tertiary':30,'unclassified':24,
     'residential':24,'living_street':20,'service':12,'track':10,'busway':12 }
 
@@ -68,25 +70,26 @@ def nearest_match(line, name, segments, tree):
 
 
 def assemble(cache):
-    snap=load(ROOT/'arlington/pipeline/public/data/atlas.json.gz')
+    snap=load(ROOT/CITY.streetscape.snapshot)
     source={name:load(cache/(name+'.source.json')) for name in FIELDS}
     for name,fields in FIELDS.items():
         assert hashlib.sha256((cache/(name+'.json')).read_bytes()).hexdigest()==source[name]['sha256']
+        assert source[name]['sha256']==next(r.sha256 for r in CITY.streetscape.sources.values()if r.name==name), 'Update the city source edition before rebuilding from changed Town data'
         assert source[name]['out_sr']==2249
         assert set(source[name]['fields'])==set(fields)
     boundary=polygon(snap['boundary'])
     buildings=[polygon(b['rings']) for b in snap['buildings']]
     occupied=shapely.union_all(buildings)
     building_tree=shapely.STRtree(buildings)
-    roads=load(ROOT/'data/arlington/osm/streets.json.gz')['features']
+    roads=load(ROOT/CITY.town.out/'osm/streets.json.gz')['features']
     segments=[];records=[]
     for f in load(cache/'Arlington_Roads.json')['features']:
         r={k:f['attributes'].get(k) for k in FIELDS['Arlington_Roads']}
-        if r['Muni_ID']!=10:continue
+        if r['Muni_ID']!=CITY.town.town_id:continue
         records.append(r)
         for path in f['geometry'].get('paths',[]):
             for a,b in zip(path,path[1:]):
-                a=(a[0]-746000,a[1]-2977000);b=(b[0]-746000,b[1]-2977000)
+                a=(a[0]-CITY.grid.origin[0],a[1]-CITY.grid.origin[1]);b=(b[0]-CITY.grid.origin[0],b[1]-CITY.grid.origin[1])
                 line=LineString([a,b]);n=line.length
                 if n<.1:continue
                 segments.append({'line':line,'u':((b[0]-a[0])/n,(b[1]-a[1])/n),'record':r,
@@ -147,7 +150,7 @@ def assemble(cache):
                 inner=line.buffer(sign*(width/2+.5),single_sided=True,cap_style=2,join_style=2)
                 walks.append(outer.difference(inner))
     # Retain separately mapped OSM sidewalks, including where Town records say zero.
-    for f in load(ROOT/'data/arlington/osm/sidewalks.json.gz')['features']:
+    for f in load(ROOT/CITY.town.out/'osm/sidewalks.json.gz')['features']:
         parts=[f['g']] if isinstance(f['g'][0],(int,float)) else f['g']
         for part in parts:
             walks.append(LineString([(part[i]/10,part[i+1]/10) for i in range(0,len(part),2)]).buffer(2.5,cap_style=2))
@@ -157,8 +160,8 @@ def assemble(cache):
     poles=[];pole_counts=Counter()
     for f in load(cache/'Arlington_Street_Poles.json')['features']:
         r={k:f['attributes'].get(k) for k in FIELDS['Arlington_Street_Poles']};p=f['geometry']
-        if r['town']!=10:pole_counts['other-town']+=1;continue
-        x,y=p['x']-746000,p['y']-2977000;point=Point(x,y)
+        if r['town']!=CITY.town.town_id:pole_counts['other-town']+=1;continue
+        x,y=p['x']-CITY.grid.origin[0],p['y']-CITY.grid.origin[1];point=Point(x,y)
         if not boundary.covers(point):pole_counts['outside-boundary']+=1;continue
         if r['pole_use'] in ['Traffic Signal Pole','Pedestrian Signal Pole']:
             pole_counts['signal-not-rendered-as-lamp']+=1;continue
@@ -193,7 +196,7 @@ def assemble(cache):
             'Pole heights, arms, crossarms and decorative shapes remain illustrative. Wire connectivity is unavailable and is not generated for recorded poles.',
             'Blank source copyright/licence fields remain blank; no named open-data licence is asserted for Town GIS facts. OSM-derived data retains ODbL.']}
     write('report.json',report)
-    manifest=load(ROOT/'data/arlington/walk/manifest.json')
+    manifest=load(ROOT/CITY.town.out/'walk/manifest.json')
     manifest['city']['layers']=[r for r in manifest['city']['layers'] if r['key'] not in ['sidewalks','street-profile','street-poles']]
     for key,file,label,kind,count in [('sidewalks','sidewalks.json.gz','Inventory-informed sidewalk illustration','area',len(walk_features)),
         ('street-profile','roads.json.gz','Town road widths on unchanged OSM centerlines','line',len(enriched)),
@@ -201,7 +204,7 @@ def assemble(cache):
         path=OUT/file
         manifest['city']['layers'].append({'key':key,'path':str(path.relative_to(ROOT)),'sha256':hashlib.sha256(path.read_bytes()).hexdigest(),
             'bytes':path.stat().st_size,'count':count,'label':label,'group':'Street inventory','kind':kind})
-    (ROOT/'data/arlington/walk/manifest.json').write_text(json.dumps(manifest,separators=(',',':'),ensure_ascii=False))
+    (ROOT/CITY.town.out/'walk/manifest.json').write_text(json.dumps(manifest,separators=(',',':'),ensure_ascii=False))
     print(json.dumps({k:report[k] for k in ['counts','poles','road_features','sidewalk_polygons','pole_features']},indent=2))
 
 

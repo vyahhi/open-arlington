@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "checked": "2026-12-29",
+  "records": [
+    {
+      "name": "Capitol Theatre",
+      "osm": "node/354160735",
+      "category": "cinema",
+      "tag": "amenity=cinema",
+      "address": "204 Massachusetts Avenue",
+      "website": "https://www.capitoltheatreusa.com/",
+      "source": "https://www.capitoltheatreusa.com/contact-us/",
+      "note": "The operator identifies this as a movie theatre at 204 Massachusetts Avenue; it is part of a mixed-use building, not the exclusive use of every tenant."
+    },
+    {
+      "name": "Regent Theatre",
+      "osm": "node/356114123",
+      "category": "theatre",
+      "tag": "amenity=theatre",
+      "address": "7 Medford Street",
+      "website": "https://regenttheatre.com/",
+      "source": "https://regenttheatre.com/general-information/",
+      "note": "The operator describes a performing-arts venue with screenings and live events. The OSM cinema tag is retained as source evidence, with this verified theatre category taking precedence. The native footprint spans several parcels and businesses."
+    }
+  ]
+}

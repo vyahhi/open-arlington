@@ -4,6 +4,7 @@ import {readFileSync} from 'node:fs';
 import {gunzipSync} from 'node:zlib';
 import earcut from 'earcut';
 import {frontsTable,plan} from '../../medford/walk/src/fronts.mjs';
+import {businessInfo} from '../businesses/profile.mjs';
 import {boxOf} from '../../medford/walk/src/meshes.mjs';
 import {parseHeights,terrain,inRings} from '../../medford/walk/src/geo.mjs';
 import {decoratePilot,pilotForRow,pilotRecord} from '../pilot/profile.mjs';
@@ -19,7 +20,7 @@ test('all town-wide roof candidates retain identity, height and footprint; withh
  let checked=0,applied=0,changed=0;const audit=new Map(report.records.map(r=>[r.structure,r]));
  for(const tile of m.tiles)for(const b of gz('data/arlington/walk/'+tile.file).b){
   if(!fittedRoof(b[1]))continue;checked++;
-  const rawInfo=fronts.get(b[0]),info={...rawInfo,pilot:pilotForRow(b[0])},bounds=boxOf(b,heights,ground),p=plan(b,bounds,info,ground);
+  const rawInfo=fronts.get(b[0]),info=businessInfo(b[0],{...rawInfo,pilot:pilotForRow(b[0])}),bounds=boxOf(b,heights,ground),p=plan(b,bounds,info,ground);
   if(!p){assert.equal(audit.get(b[1]).status,'withheld');continue;}
   decorateAssessor(p,b,info.pilot);
   const before={top:p.top,levels:p.levels,finish:p.look.finish,wall:p.look.wall};decoratePilot(p,b);

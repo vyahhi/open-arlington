@@ -161,7 +161,10 @@ def assemble():
     fronts=[[row,b['overlaps'][0][0],int(largest[b['overlaps'][0][0]][1]==row),round(b['overlaps'][0][1]*100)] for row,b in enumerate(buildings,1) if b['overlaps']]
     write(Path('walk/fronts/fronts.json.gz'),{'snapshot':D['meta']['snapshot'],'styles':styles,'uses':['Public assessor use code'],'fronts':list(FRONTS),'parcels':p_rows,'structures':fronts},True)
     write(Path('walk/ground/parcel-ground.json'),{'paved':[p['id'] for p in parcels if any(str(c).startswith(('3','4','03','04')) for c in p['use_codes'])]})
-    write(Path('walk/fronts/signs.json.gz'),{'signs':[]},True)
+    # The separate, pinned businesses/ importer owns the non-empty sign layer.
+    # A general GIS data rebuild must not silently erase those public listings.
+    if not (OUT/'walk/fronts/signs.json.gz').exists():
+        write(Path('walk/fronts/signs.json.gz'),{'signs':[]},True)
     write(Path('walk/feel/addresses.json.gz'),{'addresses':[[a,round(parcels[i]['xy'][0]*10),round(parcels[i]['xy'][1]*10),parcels[i]['id']] for a,i in D['search']]},True)
     skyline=[]
     for row,(b,g) in enumerate(zip(buildings,footprints),1):

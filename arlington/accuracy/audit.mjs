@@ -2,6 +2,7 @@
 import {readFileSync,writeFileSync,mkdirSync} from 'node:fs';
 import {gunzipSync} from 'node:zlib';
 import {frontsTable,plan} from '../../medford/walk/src/fronts.mjs';
+import {businessInfo} from '../businesses/profile.mjs';
 import {boxOf} from '../../medford/walk/src/meshes.mjs';
 import {parseHeights,terrain} from '../../medford/walk/src/geo.mjs';
 import {decoratePilot,pilotForRow} from '../pilot/profile.mjs';
@@ -14,7 +15,7 @@ const heights=parseHeights(read(m.city.heights.path).toString()),ground=terrain(
 const roofs=json('arlington/pipeline/public/data/roofs.json'),records=[];
 for(const tile of m.tiles)for(const b of gz('data/arlington/walk/'+tile.file).b){
   const r=fittedRoof(b[1]);if(!r)continue;
-  const info={...fronts.get(b[0]),pilot:pilotForRow(b[0])},bounds=boxOf(b,heights,ground);
+  const info=businessInfo(b[0],{...fronts.get(b[0]),pilot:pilotForRow(b[0])}),bounds=boxOf(b,heights,ground);
   const p=plan(b,bounds,info,ground);decorateAssessor(p,b,info.pilot);
   const previous=p?.levels;decoratePilot(p,b);
   const applied=!!p?.roof.measured;

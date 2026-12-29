@@ -1,0 +1,3 @@
+# Only needed for explicit source refresh, never for npm builds.
+overturemaps==2.2.0
+pyarrow==27.0.0

@@ -4,6 +4,8 @@
 
 Live: **[vyahhi.github.io/open-arlington/](https://vyahhi.github.io/open-arlington/)** · [Atlas](https://vyahhi.github.io/open-arlington/arlington/atlas.html)
 
+**Businesses and venues** — 434 public OSM/Overture listings matched to 149 buildings, with 44 frontage-class corrections. Business names are searchable and available in building cards. [Capitol cinema](https://vyahhi.github.io/open-arlington/arlington/walk/#capitol-theatre) and [Regent performance venue](https://vyahhi.github.io/open-arlington/arlington/walk/#regent-theatre) have separately verified categories. Listings describe tenants; exact facades and sign positions remain approximate. [Sources and matching](docs/arlington/businesses.md).
+
 **[Assessor appearance pass](https://vyahhi.github.io/open-arlington/arlington/accuracy/#assessor)** — FY2026 house forms across 10,452 eligible main buildings; 273 verified detailed exterior records currently apply 251 paint colors and 266 siding finishes. Recorded open-porch areas steer the existing porch illustration. Color/material coverage is partial: the portal returned HTTP 403 and acquisition stopped. An authorized bulk-export importer is included. [Method, coverage and import contract](docs/arlington/assessor-implementation.md).
 
 **[Automated town-wide roof pass](https://vyahhi.github.io/open-arlington/arlington/accuracy/)** — 836 compatible LiDAR-fitted gable roofs, up from two, plus 175 adjusted floor-line counts. An automated audit checks every accepted candidate and withholds 168 incompatible profiles. No new photos or manual photo review. [Method and limits](docs/arlington/automatic-accuracy.md).

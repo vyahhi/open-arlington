@@ -2,6 +2,7 @@
 import {readFileSync,writeFileSync} from 'node:fs';
 import {gunzipSync} from 'node:zlib';
 import {frontsTable,plan} from '../../medford/walk/src/fronts.mjs';
+import {businessInfo} from '../businesses/profile.mjs';
 import {boxOf} from '../../medford/walk/src/meshes.mjs';
 import {parseHeights,terrain} from '../../medford/walk/src/geo.mjs';
 import {decorateAssessor,assessorCounts} from './profile.mjs';
@@ -12,7 +13,7 @@ const m=json('data/arlington/walk/manifest.json'),fronts=frontsTable(gz('data/ar
 const heights=parseHeights(read(m.city.heights.path).toString()),ground=terrain(json('data/arlington/layers/terrain.json')).height;
 const counts={planned:0,form_steered:0,floor_count_changed:0,siding_applied:0,color_applied:0,open_porch_records:0,no_open_porch_code:0,photo_precedence:0},examples=[];
 for(const tile of m.tiles)for(const b of gz('data/arlington/walk/'+tile.file).b){
- const info={...fronts.get(b[0]),pilot:pilotForRow(b[0])},p=plan(b,boxOf(b,heights,ground),info,ground);
+ const info=businessInfo(b[0],{...fronts.get(b[0]),pilot:pilotForRow(b[0])}),p=plan(b,boxOf(b,heights,ground),info,ground);
  if(!p)continue;
  const before={top:p.top,floor:p.floor,levels:p.levels,wall:p.look.wall,finish:p.look.finish,rings:JSON.stringify(p.rings)};
  decorateAssessor(p,b,info.pilot);if(!p.assessor)continue;

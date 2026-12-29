@@ -4,6 +4,7 @@ import {readFileSync} from 'node:fs';
 import {gunzipSync} from 'node:zlib';
 import {assessorForRow,recordedColor,recordedFinish,fullStoreys,formStyle,decorateAssessor,assessorPorch,assessorEvidence} from '../assessor/profile.mjs';
 import {frontsTable,plan} from '../../medford/walk/src/fronts.mjs';
+import {businessInfo} from '../businesses/profile.mjs';
 import {boxOf} from '../../medford/walk/src/meshes.mjs';
 import {parseHeights,terrain} from '../../medford/walk/src/geo.mjs';
 import {pilotForRow,decoratePilot} from '../pilot/profile.mjs';
@@ -33,7 +34,7 @@ test('town-wide decoration retains every source envelope, photo priority and raw
  let painted=0,materials=0,checked=0;
  for(const tile of m.tiles)for(const b of gz('data/arlington/walk/'+tile.file).b){
   const a=assessorForRow(b[0]);if(!a)continue;
-  const rawInfo=fronts.get(b[0]),info={...rawInfo,pilot:pilotForRow(b[0])},p=plan(b,boxOf(b,heights,ground),info,ground);if(!p)continue;
+  const rawInfo=fronts.get(b[0]),info=businessInfo(b[0],{...rawInfo,pilot:pilotForRow(b[0])}),p=plan(b,boxOf(b,heights,ground),info,ground);if(!p)continue;
   const before={top:p.top,base:p.base,floor:p.floor,rings:JSON.stringify(p.rings),look:{...p.look},stories:info.stories};
   decorateAssessor(p,b,info.pilot);assert.equal(p.top,before.top);assert.equal(p.base,before.base);assert.equal(p.floor,before.floor);assert.equal(JSON.stringify(p.rings),before.rings);assert.equal(info.stories,before.stories);checked++;
   const applied=p.assessor.applied;if(info.pilot)assert.deepEqual(p.look,before.look);

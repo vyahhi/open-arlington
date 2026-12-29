@@ -22,7 +22,7 @@ year, not an exterior inspection date.
   There are 269 recorded colors and 269 recorded siding values, with unknown or
   mixed values conservatively withheld from drawing.
 - The offline render audit finds 251 applied paint colors, 266 applied siding
-  finishes, 10,418 form-steered plans and 151 adjusted floor counts. Of 148 cards
+  finishes, 10,418 form-steered plans and 150 adjusted floor counts after the business-frontage pass. Of 148 cards
   with open-porch areas, 146 occur on compatible drawn plans. Another 125 cards
   contain no OFP code, suppressing invented open porches.
 - Existing 25 dated photo overrides retain precedence. All 836 applied measured

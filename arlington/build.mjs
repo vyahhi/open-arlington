@@ -22,6 +22,7 @@ const plugin={name:'arlington-city-profile',setup(api){
     if(file==='sound.mjs')throw Error('Audio is not part of the Arlington build');
     const patch=(from,to)=>{if(!code.includes(from))throw Error('Upstream pilot hook changed: '+file+' '+from.slice(0,65));code=code.replace(from,to);};
     if(file==='fronts.mjs'){
+      code='import {mappedDoorReplacesInferred} from "../../../arlington/openings/profile.mjs";\n'+code;
       code='import {streetSegments,segmentProfile} from "../../../arlington/streets/profile.mjs";\nimport {businessInfo,businessClass} from "../../../arlington/businesses/profile.mjs";\nimport {assessorPorch} from "../../../arlington/assessor/profile.mjs";\nimport {pilotForRow,pilotLook,pilotSegments} from "../../../arlington/pilot/profile.mjs";\n'+code;
       patch('return {loc, use, address:', 'return businessInfo(row,{pilot:pilotForRow(row), loc, use, address:');
       patch('useDesc: json.uses[useDesc], main: !!s[1], share: s[2]};', 'useDesc: json.uses[useDesc], main: !!s[1], share: s[2]});');
@@ -37,20 +38,53 @@ const plugin={name:'arlington-city-profile',setup(api){
       patch('export function porchLevels(p) {','export function porchLevels(p) {\n  if(p.walls[p.front]?.frontClearance<6)return 0;\n  const observed=p.info?.pilot?.observations.porch_tiers;\n  if(observed != null){const w=p.walls[p.front];return w && p.look.kind === "wood" && w.len >= 15 && w.streetD >= 25 && bays(w).n >= 2 ? Math.min(observed,p.levels) : 0;}');
       patch('return Math.max(4.5, Math.min(6.5, (w.streetD || 30) - 19));','return Math.min(w.frontClearance==null?Infinity:Math.max(0,w.frontClearance-1),Math.max(4.5, Math.min(6.5, (w.streetD || 30) - 19)));');
       patch('  if (p.front < 0 || p.look.kind', '  const recorded=assessorPorch(p);if(recorded!==null)return recorded;\n  if (p.front < 0 || p.look.kind');
+      patch('export function porchLevels(p) {','export function porchLevels(p) {\n  if(p.openings?.porch?.disabled)return 0;');
+      patch('export function porchDepth(p) {','export function porchDepth(p) {\n  if(p.openings?.porch?.depth)return p.openings.porch.depth;');
+      patch('export function doorBay(p, w) {','export function doorBay(p, w) {\n  if(mappedDoorReplacesInferred(w))return -1;');
       patch('    for (const g of segs) {','    for (const g of segs) {\n      if(s[5]!=null&&g.p.row!==s[5])continue;');
     }
     if(file==='buildings.mjs'){
+      code='import {decorateOpenings,openingsRecord} from "../../../arlington/openings/profile.mjs";\n'+code;
       code='import {addressFront} from "../../../arlington/streets/profile.mjs";\nimport {facing} from "./fronts.mjs";\nimport {decorateBusiness,businessRecord,businessForRow} from "../../../arlington/businesses/profile.mjs";\nimport {assessorWallTone} from "../../../arlington/assessor/profile.mjs";\nimport {decoratePilot,pilotRecord,pilotForRow} from "../../../arlington/pilot/profile.mjs";\n'+code;
       patch('        p.front = frontWall(p, index);','        decoratePilot(p,b);decorateBusiness(p,b);\n        p.front = addressFront(p,index,frontWall,facing);');
       patch('        // The storefront kind drawn from the assessor Style', '        Object.assign(p.record,pilotRecord(p),businessRecord(p));\n        // The storefront kind drawn from the assessor Style');
       patch('Object.assign(p.record,pilotRecord(p),businessRecord(p));','Object.assign(p.record,pilotRecord(p),businessRecord(p),{streetEvidence:p.streetEvidence});');
+      patch('        let bx0 = Infinity, by0 = Infinity, bx1 = -Infinity, by1 = -Infinity;','        decorateOpenings(p,b,ground);\n        let bx0 = Infinity, by0 = Infinity, bx1 = -Infinity, by1 = -Infinity;');
+      patch('{streetEvidence:p.streetEvidence});','{streetEvidence:p.streetEvidence},openingsRecord(p));');
       patch('if (fronts) for (const r of b.records) r.address = fronts.get(r.row)?.address || "";', 'if (fronts) for (const r of b.records) {r.address = fronts.get(r.row)?.address || ""; r.pilot=pilotForRow(r.row);r.business=businessForRow(r.row); }');
       patch('return look.finish === "brick" ? "#93503d" : look.finish === "tan" ? "#b89a74" : look.wall;', 'return assessorWallTone(row,look,pilotForRow(row));');
       code=code.replace('"OpenStreetMap (Map data (c) OpenStreetMap contributors, ODbL) on the shop front nearest each "','"OSM / Overture public place records (see per-listing provenance) on a frontage of the matched structure nearest each "');
     }
     if(file==='relief.mjs'){
+      code='import {openingDetail,entrySidelights,entryTransom,entryPortico,openingPorchWidth,porchCenter} from "../../../arlington/openings/profile.mjs";\n'+code;
+      patch('import {detailBay, belt}', 'import {detailBay as upstreamDetailBay, belt}');
+      code+='\nconst detailBay=(q,box,pane)=>openingDetail(q,box,pane,upstreamDetailBay);\n';
+      patch('&& L.seed % 5 < 3)', '&& !p.openings?.suppress_seeded_side_entry && L.seed % 5 < 3)');
+      patch('trim: L.trim, accent: L.accent, front, levels: p.levels}', 'trim: L.trim, accent: L.accent, front, levels: p.levels, arlingtonOpening:p.openings?.family}');
+      patch('const bayAt = front && wood', 'const bayAt = !p.openings && front && wood');
+      patch('      for (let level = 0; level < p.levels; level++) {', `      if(w.mappedEntrances?.length&&!shopWalls.has(wi)){
+        bz=p.floor;
+        for(const e of w.mappedEntrances){cu=e.u;entry(p,w,box,pane,Math.min(8,2*Math.min(e.u,w.len-e.u)),near,porch);}
+        room=null;
+      }
+      for (let level = 0; level < p.levels; level++) {`);
+      patch('          const db = doorBay(p, w), other = db === 0 ? 1 : db - 1;', '          const db = Math.max(0,doorBay(p, w)), other = db === 0 ? 1 : db - 1;');
+      patch('          porchFront(Math.min(2 * slot - 0.4, 17), porch, db < other ? -1 : 1, near);', '          const pw=openingPorchWidth(p,w,Math.min(2*slot-.4,17)),du=w.mappedEntrances?.[0]?.u??(inset+slot*(db+.5));\n          cu=porchCenter(p,w,du,pw);\n          porchFront(pw, porch, db < other ? -1 : 1, near,p.openings?du:null);');
+      patch('function porchFront(pw, levels, doorSide, near) {','function porchFront(pw, levels, doorSide, near,doorU=null) {');
+      patch('const stepsAt = doorSide * (pw / 4);','const stepsAt = doorU==null?doorSide*(pw/4):Math.max(-pw/2+2.3,Math.min(pw/2-2.3,doorU-cu));');
+      patch('          if (width < 3.2) continue;', '          if (width < 3.2) continue;\n          if(level===0&&w.mappedEntrances?.some(e=>Math.abs(e.u-cu)<4.7))continue;');
+      patch('        pane(0, dh + 0.25, 0.05, dw - 0.3, 0.42, "#2a3640");','        if(entryTransom(p))pane(0, dh + 0.25, 0.05, dw - 0.3, 0.42, "#2a3640");');
+      patch('if (near && width >= 7.4 && L.seed % 3 !== 2)', 'if (near && entrySidelights(p,width,width >= 7.4 && L.seed % 3 !== 2))');
+      patch('(width >= 7.4 && L.seed % 3 !== 2 ? 2.05 : 0.95)', '(entrySidelights(p,width,width >= 7.4 && L.seed % 3 !== 2) ? 2.05 : 0.95)');
+      patch('const portico = wood && L.seed % 2 === 0;', 'const portico = wood && entryPortico(p,L.seed % 2 === 0);');
       code='import {businessDisplay} from "../../../arlington/businesses/profile.mjs";\n'+code;
       patch('  const tag = sign ? sign.tag : "";', '  const tag = sign ? sign.tag : "";\n  const display=businessDisplay(sign);if(display!==null)return [SHOP,display];');
+    }
+    if(file==='walls.mjs'){
+      code='import {openingMask,openingDetail} from "../../../arlington/openings/profile.mjs";\n'+code;
+      patch('import {detailBay}', 'import {detailBay as upstreamDetailBay}');
+      code+='\nconst detailBay=(q,box,pane)=>openingDetail(q,box,pane,upstreamDetailBay);\n';
+      patch('detailBay({width, height, kind: wood ? "wood" : "brick", style, quality: 0, trim: "#ffffff", accent: "#ffffff"}', 'detailBay({width, height, kind: wood ? "wood" : "brick", style, quality: 0, trim: "#ffffff", accent: "#ffffff",...openingMask(shape)}');
     }
     if(file==='data.mjs'){
       code='import {configureStreets} from "../../../arlington/streets/profile.mjs";\n'+code;
@@ -110,6 +144,7 @@ const plugin={name:'arlington-city-profile',setup(api){
     }
     if(file==='views.mjs')code=code.replace(/export const VIEWS = \{[\s\S]*?\n\};/,'export const VIEWS = '+views+';');
     if(file==='ui.mjs'){
+      code='import {openingsEvidence} from "../../../arlington/openings/profile.mjs";\n'+code;
       code='import {installInspectorLayout} from "../../../arlington/inspector-layout.mjs";\nimport {businessEvidence,businessCard} from "../../../arlington/businesses/profile.mjs";\nimport {assessorEvidence} from "../../../arlington/assessor/profile.mjs";\nimport {pilotEvidence} from "../../../arlington/pilot/evidence.mjs";\n'+code;
       patch('  function wire() {','  function wire() {\n    installInspectorLayout();');
       patch('<span class="illus">Illustrated where no record</span><button type="button" id="allSources">Sources</button>', '<span class="illus">Illustrated where no record</span><a href="../pilot/center/">Center photos · Commons / Mapillary</a> · <a href="../../data/arlington/pilot/freeman/LICENSE.txt">Photos © martinlaird / Mapillary · CC BY-SA</a><button type="button" id="allSources">Sources</button>');
@@ -119,6 +154,7 @@ const plugin={name:'arlington-city-profile',setup(api){
       patch('${pilotNote}${roofNote}', '${pilotNote}${roofNote}${assessorEvidence(rec,esc)}');
       patch('${assessorEvidence(rec,esc)}','${assessorEvidence(rec,esc)}${businessEvidence(rec,esc)}');
       patch('${businessEvidence(rec,esc)}','${businessEvidence(rec,esc)}${rec.streetEvidence?`<p class="small">Entrance side inferred from the assessor address street: ${esc(rec.streetEvidence.matched_street)}. Door and porch positions remain illustrative.</p>`:""}');
+      patch('${businessEvidence(rec,esc)}','${businessEvidence(rec,esc)}${openingsEvidence(rec,esc)}');
       patch('      if (it.kind === "Address") {','      if(it.kind==="Business"){state.place=null;mv().goTo(it.x,it.y,it.heading||0);showInfo(businessCard(it.business,esc));}\n      else if (it.kind === "Address") {');
       patch('${it.kind}</small>', '${it.kind}${it.detail?" · "+esc(it.detail):""}</small>');
       patch('key === m.start.place ? m.start.heading_deg || 0 : 0','key === m.start.place ? m.start.heading_deg || 0 : p.heading_deg || 0');
@@ -136,8 +172,10 @@ const plugin={name:'arlington-city-profile',setup(api){
     if(file==='geo.mjs'){
       patch('heading: 0, place: named.key','heading: named.heading_deg || 0, place: named.key');
       patch('return {mode, city, ...view};','return {mode, city, ...view, assessor:q.get("assessor")==="off"?"off":null, pilot: ["off","freeman","center"].includes(q.get("pilot")) ? q.get("pilot") : null};');
+      patch('return {mode, city, ...view, assessor:', 'return {mode, city, ...view, openings:q.get("openings")==="off"?"off":null, assessor:');
       patch('export function writeState(s) {\n  const q = new URLSearchParams();','export function writeState(s) {\n  const q = new URLSearchParams();\n  if (["off","freeman","center"].includes(s.pilot)) q.set("pilot",s.pilot);');
       patch('  if (["off","freeman","center"].includes(s.pilot)) q.set("pilot",s.pilot);', '  if (["off","freeman","center"].includes(s.pilot)) q.set("pilot",s.pilot);\n  if(s.assessor==="off")q.set("assessor","off");');
+      patch('  if(s.assessor==="off")q.set("assessor","off");','  if(s.assessor==="off")q.set("assessor","off");\n  if(s.openings==="off")q.set("openings","off");');
       code=code.replace('name, kind, dbh: dbh >= 0','name, kind, height: Number(t[col("Height")]) || null, dbh: dbh >= 0');
     }
     if(file==='green-plan.mjs'){

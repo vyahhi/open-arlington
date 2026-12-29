@@ -6,6 +6,7 @@ import {boxOf} from '../../medford/walk/src/meshes.mjs';
 import {parseHeights,terrain} from '../../medford/walk/src/geo.mjs';
 import {decoratePilot,pilotForRow} from '../pilot/profile.mjs';
 import {fittedRoof} from './roofs.mjs';
+import {decorateAssessor} from '../assessor/profile.mjs';
 const root=new URL('../../',import.meta.url),read=p=>readFileSync(new URL(p,root));
 const json=p=>JSON.parse(read(p)),gz=p=>JSON.parse(gunzipSync(read(p)));
 const m=json('data/arlington/walk/manifest.json'),fronts=frontsTable(gz('data/arlington/walk/fronts/fronts.json.gz'));
@@ -14,7 +15,8 @@ const roofs=json('arlington/pipeline/public/data/roofs.json'),records=[];
 for(const tile of m.tiles)for(const b of gz('data/arlington/walk/'+tile.file).b){
   const r=fittedRoof(b[1]);if(!r)continue;
   const info={...fronts.get(b[0]),pilot:pilotForRow(b[0])},bounds=boxOf(b,heights,ground);
-  const p=plan(b,bounds,info,ground),previous=p?.levels;decoratePilot(p,b);
+  const p=plan(b,bounds,info,ground);decorateAssessor(p,b,info.pilot);
+  const previous=p?.levels;decoratePilot(p,b);
   const applied=!!p?.roof.measured;
   records.push({row:b[0],structure:b[1],address:info.address||'',point:r.origin,
     status:applied?'applied':'withheld',reason:applied?null:!p?'no-compatible-building-plan':'fitted-eave-too-low-for-current-terrain-and-floor',

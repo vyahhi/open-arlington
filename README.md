@@ -4,6 +4,8 @@
 
 Live: **[vyahhi.github.io/open-arlington/](https://vyahhi.github.io/open-arlington/)** · [Atlas](https://vyahhi.github.io/open-arlington/arlington/atlas.html)
 
+**[Assessor appearance pass](https://vyahhi.github.io/open-arlington/arlington/accuracy/#assessor)** — FY2026 house forms across 10,452 eligible main buildings; 273 verified detailed exterior records currently apply 251 paint colors and 266 siding finishes. Recorded open-porch areas steer the existing porch illustration. Color/material coverage is partial: the portal returned HTTP 403 and acquisition stopped. An authorized bulk-export importer is included. [Method, coverage and import contract](docs/arlington/assessor-implementation.md).
+
 **[Automated town-wide roof pass](https://vyahhi.github.io/open-arlington/arlington/accuracy/)** — 836 compatible LiDAR-fitted gable roofs, up from two, plus 175 adjusted floor-line counts. An automated audit checks every accepted candidate and withholds 168 incompatible profiles. No new photos or manual photo review. [Method and limits](docs/arlington/automatic-accuracy.md).
 
 **[Arlington Center · opening-block photo pass](https://vyahhi.github.io/open-arlington/arlington/pilot/center/)** — five buildings around the unchanged default walking start: two storefront buildings, the historic church, Town Hall and Robbins Library. Open photographs steer materials and principal facades. A separately attributed OSM/USGS component restores the church's roughly 91-foot tower, omitted by the older native roofprint. [Method and limits](docs/arlington/center-pilot.md).
@@ -45,11 +47,11 @@ On macOS, browser checks use installed Chrome with ANGLE Metal. Phone tests emul
 - 13,787 background LiDAR canopy peaks after suppressing nearby duplicate inventory crowns.
 - 186 Walk tiles, USGS terrain and separately attributed OpenStreetMap streets, paths, parks and water.
 
-Inferred sidewalks, furniture, people, vehicles and crown widths are **illustration**. Facades and roof forms are generic except for the explicitly dated Freeman/Center observations and 836 compatible fitted main roofs across town. The Center church tower has a separate OSM/LiDAR-supported height envelope; its tier proportions remain approximate. Another 168 accepted profiles are withheld by terrain/floor/plan guards. Window placement, paint shades, exact porch dimensions, compound roof details and hidden elevations remain illustrative. Geometry mode shows the retained source masses. No audio or external runtime services are included.
+Inferred sidewalks, furniture, people, vehicles and crown widths are **illustration**. Facades use supported FY2026 assessor house forms and available exterior attributes, with remaining fields generic. The explicitly dated Freeman/Center observations take precedence, alongside 836 compatible fitted main roofs across town. The Center church tower has a separate OSM/LiDAR-supported height envelope; its tier proportions remain approximate. Another 168 accepted profiles are withheld by terrain/floor/plan guards. Window placement, paint shades, exact porch dimensions, compound roof details and hidden elevations remain illustrative. Geometry mode shows the retained source masses. No audio or external runtime services are included.
 
 ## Pipeline and upstream
 
-`arlington/pipeline/` preserves acquisition, height estimation, municipal matching, privacy filters, checksums and validation. `arlington/build_data.py` converts that audited snapshot into existing OpenMedford contracts. It reads public assessor style/storey fields for upstream facades; nonnumeric story codes remain unknown.
+`arlington/pipeline/` preserves acquisition, height estimation, municipal matching, privacy filters, checksums and validation. `arlington/build_data.py` converts that audited snapshot into existing OpenMedford contracts. It reads public assessor style/storey fields for upstream facades. The separate assessor overlay decodes full-floor story codes, excludes condominium unit floors and retains the raw values; see the appearance import notes above.
 
 For a data rebuild, create `.venv` with Python 3.13 and install `arlington/pipeline/requirements.txt`. Raw downloads belong in ignored `arlington/pipeline/sources/`. Run that pipeline before `npm run data`. See [data methods](docs/arlington/data-and-methods.md), [municipal checks](arlington/pipeline/public/data/town-validation.json) and [migration notes](docs/arlington/fork-migration.md).
 

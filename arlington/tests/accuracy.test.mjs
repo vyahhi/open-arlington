@@ -9,6 +9,7 @@ import {parseHeights,terrain,inRings} from '../../medford/walk/src/geo.mjs';
 import {decoratePilot,pilotForRow,pilotRecord} from '../pilot/profile.mjs';
 import {fittedRoof} from '../accuracy/roofs.mjs';
 import {fittedStoreys} from '../accuracy/floors.mjs';
+import {decorateAssessor} from '../assessor/profile.mjs';
 const read=p=>readFileSync(new URL('../../'+p,import.meta.url)),json=p=>JSON.parse(read(p)),gz=p=>JSON.parse(gunzipSync(read(p)));
 const m=json('data/arlington/walk/manifest.json'),report=json('data/arlington/accuracy/report.json'),roofs=json('arlington/pipeline/public/data/roofs.json');
 const fronts=frontsTable(gz('data/arlington/walk/fronts/fronts.json.gz')),heights=parseHeights(read(m.city.heights.path).toString()),ground=terrain(json('data/arlington/layers/terrain.json')).height;
@@ -20,6 +21,7 @@ test('all town-wide roof candidates retain identity, height and footprint; withh
   if(!fittedRoof(b[1]))continue;checked++;
   const rawInfo=fronts.get(b[0]),info={...rawInfo,pilot:pilotForRow(b[0])},bounds=boxOf(b,heights,ground),p=plan(b,bounds,info,ground);
   if(!p){assert.equal(audit.get(b[1]).status,'withheld');continue;}
+  decorateAssessor(p,b,info.pilot);
   const before={top:p.top,levels:p.levels,finish:p.look.finish,wall:p.look.wall};decoratePilot(p,b);
   assert.equal(p.top,before.top);assert.equal(p.look.finish,before.finish);assert.equal(p.look.wall,before.wall);assert.equal(p.info.stories,rawInfo.stories);
   if(!p.roof.measured){assert.equal(audit.get(b[1]).status,'withheld');assert.equal(p.levels,before.levels);continue;}

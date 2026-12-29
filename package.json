@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "node arlington/accuracy/audit.mjs && node arlington/build.mjs",
+    "build": "node arlington/accuracy/audit.mjs && node arlington/assessor/audit.mjs && node arlington/build.mjs",
     "dev": "python3 -m http.server 5182 --bind 127.0.0.1 --directory dist",
     "test": "node --test arlington/pipeline/tests/*.test.js arlington/tests/*.test.mjs",
     "test:e2e": "playwright test",

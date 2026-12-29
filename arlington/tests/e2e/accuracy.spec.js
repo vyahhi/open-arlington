@@ -18,7 +18,7 @@ test('automatic fitted roofs work across town and expose evidence without changi
 });
 test('the town-wide audit exposes coverage, filterable exceptions and rooftop comparisons',async({page})=>{
  const bad=[];page.on('response',r=>{if(r.status()>=400)bad.push(r.url())});
- await page.goto('/arlington/accuracy/');await expect(page.locator('h1')).toContainText('Better roof geometry');await expect(page.locator('.facts')).toContainText('836');await expect(page.locator('article')).toHaveCount(8);
+ await page.goto('/arlington/accuracy/');await expect(page.locator('h1')).toContainText('Better roof geometry');await expect(page.locator('.facts').first()).toContainText('836');await expect(page.locator('article')).toHaveCount(8);
  await page.locator('#filter').fill(audit.records.find(r=>r.status==='withheld').structure);await expect(page.locator('tbody tr:visible')).toHaveCount(1);
  await page.locator('article').first().getByRole('link',{name:'Fitted roof · rooftops'}).click();await ready(page);expect(await page.evaluate(()=>arlingtonWalk.state.view)).toBe('roof');
  expect(bad).toEqual([]);

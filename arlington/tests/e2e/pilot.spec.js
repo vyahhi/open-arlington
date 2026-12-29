@@ -6,6 +6,7 @@ async function ready(page){await page.waitForFunction(()=>window.arlingtonWalk?.
 test('Freeman overlay changes only the selected houses and uses accepted roofs in the upstream scene',async({page},info)=>{
  const errors=[],bad=[];page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')errors.push(m.text())});page.on('response',r=>{if(r.status()>=400)bad.push(r.url())});
  await page.goto('/arlington/walk/?pilot=off#freeman-pilot');await ready(page);
+ await expect(page).toHaveURL(/[?&]pilot=off/);await page.reload();await ready(page);
  expect(await page.evaluate(()=>arlingtonWalk.modules.buildings.plans().filter(p=>p.info?.pilot).length)).toBe(0);
  await page.screenshot({path:`test-results/${info.project.name}-freeman-before.png`});
  const original=await page.evaluate(()=>arlingtonWalk.modules.buildings.plans().map(p=>({row:p.row,wall:p.look.wall,finish:p.look.finish,top:p.top,levels:p.levels})));

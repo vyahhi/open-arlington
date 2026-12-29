@@ -60,6 +60,8 @@ const plugin={name:'arlington-city-profile',setup(api){
       code=code.replace('Outline: MassGIS Building Structures.','Outline: MassGIS or Town of Arlington GIS, identified in the source catalogue.');
     }
     if(file==='geo.mjs'){
+      patch('return {mode, city, ...view};','return {mode, city, ...view, pilot: ["off","freeman"].includes(q.get("pilot")) ? q.get("pilot") : null};');
+      patch('export function writeState(s) {\n  const q = new URLSearchParams();','export function writeState(s) {\n  const q = new URLSearchParams();\n  if (["off","freeman"].includes(s.pilot)) q.set("pilot",s.pilot);');
       code=code.replace('name, kind, dbh: dbh >= 0','name, kind, height: Number(t[col("Height")]) || null, dbh: dbh >= 0');
     }
     if(file==='green-plan.mjs'){

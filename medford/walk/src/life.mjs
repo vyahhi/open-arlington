@@ -22,7 +22,7 @@ import {busGeometry, railGeometry} from "../../../viewer/fleet-detail.mjs";
 import {loadCars, pick} from "./cars.mjs";
 import {inRings, tileKey, tileOf, tilesNear} from "./geo.mjs";
 import {BODY_CLEAR, LIFE_ILLUSTRATIONS, along, bodyGap, byTile, driveGraph, drivewayIndex, frontage, furniturePlan, hash, kerbsidePlan, measure,
-  lampPlanner, nearestEdge, onRoad, polygonIndex, signalPhase, signalPlan, stallPlan, clearance, trailAxle, busLane} from "./life-streets.mjs";
+  lampPlanner, nearestEdge, onRoad, polygonIndex, signalPhase, signalPlan, stallPlan, clearance, trailAxle, busLane, sidewalkRoom, walkChord} from "./life-streets.mjs";
 import {MAX_AGE_MS, retarget, stepVehicle} from "./vehicles.mjs";
 import {TRACK, createHider, fittingMeshes, stationSigns, label, lampMeshes, nameMeshes, setNight, signalMeshes, stopMeshes, trackMeshes, vehicleLights, vertexLambert} from "./life-props.mjs";
 
@@ -866,8 +866,17 @@ export function createLife(ctx) {
   function place(a, out) {
     const e = a.e, param = a.dir > 0 ? a.s : e.len - a.s;
     const p = along(e, param, a.tmp || (a.tmp = {}));
-    const tx = p.dx * a.dir, ty = p.dy * a.dir;
+    let tx = p.dx * a.dir, ty = p.dy * a.dir;
     let off = a.off + (a.dodge || 0);
+    // Medford 179100f4: people round a bend using the nearby chord instead
+    // of jumping sideways when the road centerline changes direction.
+    if (a.trim && Math.abs(off) > 4) {
+      const chord = walkChord(e, param, off, a.dir, a.tmp0 || (a.tmp0 = {}));
+      if (chord) {
+        tx = chord.dx;
+        ty = chord.dy;
+      }
+    }
     const keep = KERB_KEEP[a.kind];
     if (keep && !a.blend) {
       const [right, left] = kerbsHere(e, param, a.dir, p);
@@ -1022,6 +1031,7 @@ export function createLife(ctx) {
     }
     if (!at) return;
     const e = at.e;
+    if (!sidewalkRoom(people, e, side * dir)) return;
     // About one in ten is out for a jog and one in fifty uses a wheelchair; ages are drawn in
     // viewer/street-people.mjs, and each keeps a pace that suits them (slower for older people).
     const roll = Math.random(), kind = roll < 0.1 ? "run" : roll < 0.12 ? "wheelchair" : "walk";
@@ -1301,6 +1311,18 @@ export function createLife(ctx) {
     for (let i = cars.length - 1; i >= 0; i--) if (Math.hypot(cars[i].at.x - x, cars[i].at.y - y) > (ctx.phone() ? 560 : 780)) drop(cars, i);
   }
 
+  // Keep the drawn foot position while reversing on the same sidewalk, just
+  // as advance() blends a turn onto a new edge. An immediate offset reset
+  // otherwise jumps sideways; retaining its old sign can swap sidewalks.
+  function turnPerson(a, from) {
+    a.dir = -a.dir;
+    a.side = -a.side;
+    a.s = a.e.len - a.s;
+    a.off = a.lane(a.e);
+    const next = place(a, {});
+    a.blend = [from.x - next.x, from.y - next.y];
+  }
+
   function walkPeople(dt) {
     const cam = ctx.camera.position, x = cam.x, y = -cam.z;
     const movement = ctx.get("movement");
@@ -1363,10 +1385,7 @@ export function createLife(ctx) {
         const inLane = !a.blend && lane(p.x, p.y);
         if ((movement && movement.inside && movement.inside(p.x + Math.sin(p.heading) * 2, p.y + Math.cos(p.heading) * 2)) ||
             (!a.blend && !inLane && lane(fx, fy))) {
-          a.dir = -a.dir;
-          a.side = -a.side;
-          a.s = a.e.len - a.s;
-          a.off = a.lane(a.e);
+          turnPerson(a, p);
         }
         // Standing in the traffic lane and not crossing: out of the walker's sight, this person goes. In
         // sight (popping out of view is worse), they head back the way they came, off the street.
@@ -1378,9 +1397,7 @@ export function createLife(ctx) {
           }
           if (!a.backed) {
             a.backed = true;
-            a.dir = -a.dir;
-            a.side = -a.side;
-            a.s = a.e.len - a.s;
+            turnPerson(a, p);
           }
         } else a.backed = false;
       }
@@ -2154,7 +2171,7 @@ export function createLife(ctx) {
       buses: [...buses, ...(liveOn ? [...liveNow.values()].filter(o => o.kind === "bus") : [])].filter(b => b.at && Math.hypot(b.at[0] - x, b.at[1] - y) < r)
         .map(b => ({x: Math.round(b.at[0]), y: Math.round(b.at[1]), heading: +b.at[2].toFixed(3), live: !!b.row})),
       people: people.filter(a => a.at && Math.hypot(a.at.x - x, a.at.y - y) < r).length,
-      walkers: people.filter(a => a.at && Math.hypot(a.at.x - x, a.at.y - y) < r).map(a => ({x: +a.at.x.toFixed(1), y: +a.at.y.toFixed(1), road: !!a.inRoad, wait: !!a.waiting, blend: !!a.blend, pull: a.pull || 0, off: +a.off.toFixed(1), e: a.e.id})),
+      walkers: people.filter(a => a.at && Math.hypot(a.at.x - x, a.at.y - y) < r).map(a => ({id:sid(a),x: +a.at.x.toFixed(1), y: +a.at.y.toFixed(1), road: !!a.inRoad, wait: !!a.waiting, blend: !!a.blend, pull: a.pull || 0, off: +a.off.toFixed(1), e: a.e.id,s:a.s,len:a.e.len,dir:a.dir,side:a.side,v:a.v})),
       stalls: plan.parked.filter(p => p.stall && Math.hypot(p.x - x, p.y - y) < r).map(p => [Math.round(p.x), Math.round(p.y)]),
       edges: (() => {
         const list = [];

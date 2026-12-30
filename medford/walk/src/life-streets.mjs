@@ -41,6 +41,26 @@ export function bodyGap(c, x, y, half = BODY_HALF) {
   return Math.hypot(Math.max(0, along), Math.max(0, across));
 }
 
+// Medford 16fa114d: this is illustrative crowd capacity, not a footfall record.
+// Opposite directions on the same physical sidewalk share the limit.
+export function sidewalkRoom(people, edge, physicalSide) {
+  let here = 0;
+  for (const p of people) if (p.e === edge && p.side * p.dir === physicalSide) here++;
+  return here < Math.max(2, Math.floor(edge.len / 60));
+}
+
+// Medford 179100f4: a pedestrian's offset follows a nearby chord at a bend.
+// Keep the reusable scratch object and leave short/degenerate lines to along().
+export function walkChord(edge, distance, offset, direction, out = {}) {
+  const width = Math.min(14, Math.max(5, Math.abs(offset) * 0.7));
+  const a = along(edge, distance - width, out), x = a.x, y = a.y;
+  const b = along(edge, distance + width, out), dx = b.x - x, dy = b.y - y, span = Math.hypot(dx, dy);
+  if (span <= 1) return null;
+  out.dx = (dx / span) * direction;
+  out.dy = (dy / span) * direction;
+  return out;
+}
+
 /** A small deterministic hash in [0, 1). */
 export function hash(...v) {
   let n = 2166136261;

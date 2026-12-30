@@ -21,7 +21,7 @@ from shapely.geometry import Polygon, Point, LineString
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 from medford_walk.signs import personal, kind as osm_kind
-from fetch import CACHE, RELEASE
+from arlington.businesses.fetch import CACHE, RELEASE
 
 
 def norm(value):

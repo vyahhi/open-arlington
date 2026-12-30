@@ -1,4 +1,4 @@
-"""Offline public-place search index from the existing pinned OSM extract.
+"""Offline search from pinned OSM and explicit operator-verified place records.
 
 No downloads, personal contacts, opening-hours claims or new business inference.
 Coordinates and parcel links are navigation aids, not surveyed entrances.
@@ -17,6 +17,8 @@ from shapely.geometry import Point, Polygon
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 from cities import load
+from arlington.businesses.assemble import address_agrees
+from medford_walk.signs import personal
 
 CITY = load('arlington')
 AMENITIES = {'school', 'kindergarten', 'college', 'university', 'library', 'townhall',
@@ -25,6 +27,7 @@ AMENITIES = {'school', 'kindergarten', 'college', 'university', 'library', 'town
 LEISURE = {'park', 'playground', 'pitch', 'sports_centre', 'stadium', 'nature_reserve',
            'recreation_ground', 'swimming_pool', 'garden'}
 TOURISM = {'museum', 'attraction', 'viewpoint', 'artwork', 'gallery'}
+VERIFIED = ROOT/'arlington/search/verified.json'
 
 
 def polygon(rings):
@@ -32,6 +35,54 @@ def polygon(rings):
         Polygon([(r[i]/10, r[i+1]/10) for i in range(0, len(r), 2)],
                 [[(h[i]/10, h[i+1]/10) for i in range(0, len(h), 2)] for h in holes])
         for r, *holes in rings]))
+
+
+def verified_places(cache, config, snapshot, boundary, tree, point):
+    """Only explicitly verified IDs; never relax the bulk confidence cutoff."""
+    raw = (cache/'overture-places.json').read_bytes()
+    digest = hashlib.sha256(raw).hexdigest()
+    if digest != config['overture_sha256']:
+        raise ValueError('Reverify supplemental places before changing the pinned Overture snapshot')
+    source = json.loads((cache/'overture-places.source.json').read_text())
+    if source['sha256'] != digest or source['release'] != config['overture_release']:
+        raise ValueError('Overture cache provenance mismatch')
+    rows = {r['id']: r for r in json.loads(raw)}
+    records = []
+    for verified in config['records']:
+        r = rows.get(verified['overture'])
+        if not r or r.get('operating_status') == 'permanently_closed':
+            raise ValueError('Verified place is missing or reported closed')
+        if verified['category'] not in AMENITIES | {'tutoring_service', 'education'} or personal(verified['name']):
+            raise ValueError('Unsupported verified public place')
+        if not verified['source'].startswith('https://') or not config['checked']:
+            raise ValueError('Verified place needs a dated operator source')
+        addresses = [a.get('freeform','') for a in r.get('addresses') or []
+                     if a.get('country') == 'US' and a.get('locality','').casefold() == CITY.title.casefold()]
+        if not any(address_agrees(verified['address'], a) for a in addresses):
+            raise ValueError('Operator and cached place addresses disagree')
+        geom = shapely.from_wkb(bytes.fromhex(r['geometry']))
+        if geom.geom_type != 'Point':
+            raise ValueError('Verified place needs a source point')
+        p = point(geom.x,geom.y)
+        candidates = [int(i) for i in tree.query(p,predicate='intersects')]
+        if not boundary.covers(p) or len(candidates) != 1:
+            raise ValueError('Verified place needs an unambiguous native parcel')
+        parcel = snapshot['parcels'][candidates[0]]
+        if not address_agrees(verified['address'],parcel['address']):
+            raise ValueError('Verified place point and native parcel address disagree')
+        contributions = sorted({(s['dataset'],s['license'],s.get('update_time') or '')
+                                for s in r['sources'] if s.get('dataset') and s.get('license')})
+        records.append({'id':'overture/'+r['id'],'name':verified['name'],'aliases':verified['aliases'],
+            'category':verified['category'],'xy':[round(p.x,2),round(p.y,2)],
+            'address':verified['address'],'parcel':parcel['id'],
+            'source':{'provider':'Overture','id':r['id'],'url':'https://explore.overturemaps.org/?gers='+r['id'],
+                'release':config['overture_release'],'version':r['version'],'name':r['names']['primary'],
+                'confidence':r.get('confidence'),'taxonomy':(r.get('taxonomy')or{}).get('primary'),
+                'licenses':sorted({v[1] for v in contributions}),
+                'contributions':[{'dataset':a,'license':b,'updated':c} for a,b,c in contributions],
+                'verification':{'provider':'Official operator','url':verified['source'],'checked':config['checked'],
+                    'fields':['name','address'],'note':verified['note']}}})
+    return records
 
 
 def main(cache):
@@ -83,14 +134,28 @@ def main(cache):
                         'parcel': snapshot['parcels'][candidates[0]]['id'] if len(candidates) == 1 else None,
                         'source': {'provider': 'OpenStreetMap', 'url': 'https://www.openstreetmap.org/'+osm_id,
                                    'license': 'ODbL-1.0', 'snapshot': source['osm3s']['timestamp_osm_base']}})
+    config_raw = VERIFIED.read_bytes()
+    config = json.loads(config_raw)
+    records.extend(verified_places(cache,config,snapshot,boundary,tree,point))
     records.sort(key=lambda r: (r['name'].casefold(), r['id']))
     out = ROOT/CITY.town.out/'search'
     out.mkdir(parents=True, exist_ok=True)
     (out/'places.json').write_text(json.dumps({'source_sha256': hashlib.sha256(raw).hexdigest(),
+                                              'verified_sha256': hashlib.sha256(config_raw).hexdigest(),
+                                              'overture_sha256': config['overture_sha256'],
                                               'places': records}, indent=2)+'\n')
     (out/'NOTICE.txt').write_text('Public-place names, aliases and geometry: © OpenStreetMap contributors, ODbL 1.0.\n'
                                 'https://www.openstreetmap.org/copyright\n'
                                 'Per-record source links and snapshot dates are in places.json.\n'
+                                'Verified supplemental places: Overture Maps Foundation / Foursquare, '
+                                'CDLA Permissive 2.0 / Apache 2.0; per-contribution licences retained.\n'
+                                'The combined search database is an ODbL derivative. This does not '
+                                'relicense individual source contributions.\n'
+                                'Licences and Foursquare NOTICE: ../businesses/LICENSE.txt, '
+                                '../businesses/CDLA-PERMISSIVE-2.0.txt, ../businesses/APACHE-2.0.txt, '
+                                '../businesses/FOURSQUARE-NOTICE.txt.\n'
+                                'Open Arlington filters and normalizes these source records and '
+                                'adds operator-verified facts and search aliases; no logos or photos copied.\n'
                                 'Search points and parcel associations are navigation aids, not surveyed entrances.\n')
     print(f'Indexed {len(records)} public places; {sum(bool(r["parcel"]) for r in records)} parcel links')
 

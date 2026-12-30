@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "checked": "2026-12-30",
+  "overture_release": "2026-12-16.0",
+  "overture_sha256": "f3a076770ef2faf3373d78bad49eaf166f34645732565e776b0d712965b5aa04",
+  "records": [
+    {
+      "overture": "354ef3e0-3a99-401f-be10-cf28e68cfd8f",
+      "name": "Russian School of Mathematics (RSM)",
+      "aliases": [
+        "Russian School of Mathematics",
+        "Russian School of Mathematics Arlington",
+        "Russian School of Math",
+        "Russian School of Math Arlington",
+        "Russian Math School",
+        "Russian Math Arlington",
+        "RSM",
+        "RSM Arlington"
+      ],
+      "category": "tutoring_service",
+      "address": "50 Mill Street",
+      "source": "https://www.mathschool.com/locations/arlington",
+      "note": "The official Arlington campus page confirms the branch name and 50 Mill Street address. Search aliases are navigation aids. The cached Overture location has confidence 0.77; this explicit verified exception does not lower the general import threshold. It identifies a tenant, not the whole parcel or an observed entrance."
+    }
+  ]
+}

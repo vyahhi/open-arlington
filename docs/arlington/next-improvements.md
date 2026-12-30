@@ -1,26 +1,14 @@
 # Next Arlington improvements — 2026-12-30
 
-These are proposed next passes, not changes shipped with the upstream update.
+The ground-contact pass below is now implemented. The remaining items are proposed next passes.
 Prioritize ground contact and street placement over additional roof work.
 
-## 1. Better contact with sloping ground
+## 1. Better contact with sloping ground — implemented
 
-The walking terrain uses a 50-foot grid. The already cached USGS 2021 elevation
-export has 1,025 × 1,025 samples across 20,300 × 15,400 feet, roughly 20 × 15
-feet per sample. A denser renderer grid can recover more of that existing
-signal without acquiring another provider or inspecting photos.
-
-Pilot a steep residential street and Arlington Center. Rebuild terrain with
-explicit pixel-center coordinates, preserve `adjustAspectRatio=false`, and
-compare source samples and interpolated ground before changing building
-seating. Check foundations, thresholds, paths, trunks and pole bases together;
-retain native body heights, roof envelopes and measured overrides. Terrain is
-not a curb-height survey. Cache the resampled grid and measure phone loading,
-mesh size and walking stability before applying town-wide.
-
-Source: `arlington/pipeline/sources/terrain-1025.bsq.source.json`, USGS 3DEP
-`MA_CentralEastern_2021_B21`, EPSG:2249. Current rendered grid:
-`data/arlington/layers/terrain.json`. No terrain changes in this upstream pass.
+The full corrected cached USGS raster now supplies a 25-foot terrain grid.
+Foundations and entrance supports fit the finer surface, and mesh/path
+triangulation agrees with the walker. Building bodies, floors and main roofs
+retain their previous elevation anchors. See [source, methods and validation](ground-contact.md).
 
 ## 2. Better roadside placement from existing evidence
 

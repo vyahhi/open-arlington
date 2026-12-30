@@ -13,7 +13,7 @@ import {fittedStoreys} from '../accuracy/floors.mjs';
 import {decorateAssessor} from '../assessor/profile.mjs';
 const read=p=>readFileSync(new URL('../../'+p,import.meta.url)),json=p=>JSON.parse(read(p)),gz=p=>JSON.parse(gunzipSync(read(p)));
 const m=json('data/arlington/walk/manifest.json'),report=json('data/arlington/accuracy/report.json'),roofs=json('arlington/pipeline/public/data/roofs.json');
-const fronts=frontsTable(gz('data/arlington/walk/fronts/fronts.json.gz')),heights=parseHeights(read(m.city.heights.path).toString()),ground=terrain(json('data/arlington/layers/terrain.json')).height;
+const fronts=frontsTable(gz('data/arlington/walk/fronts/fronts.json.gz')),heights=parseHeights(read(m.city.heights.path).toString()),ground=terrain(json(m.groundContact?.anchor?.path||'data/arlington/layers/terrain.json')).height;
 const area=r=>Math.abs(r.reduce((s,a,i)=>{const b=r[(i+1)%r.length];return s+a[0]*b[1]-b[0]*a[1]},0)/2);
 
 test('all town-wide roof candidates retain identity, height and footprint; withheld fits stay out of the scene',()=>{

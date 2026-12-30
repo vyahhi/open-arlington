@@ -11,7 +11,7 @@ import {pilotForRow,decoratePilot} from '../pilot/profile.mjs';
 const read=p=>readFileSync(new URL('../../'+p,import.meta.url)),json=p=>JSON.parse(read(p)),gz=p=>JSON.parse(gunzipSync(read(p)));
 const data=json('data/arlington/assessor/catalogue.json'),audit=json('data/arlington/assessor/coverage.json');
 const source=gz('arlington/pipeline/public/data/atlas.json.gz'),m=json('data/arlington/walk/manifest.json');
-const fronts=frontsTable(gz('data/arlington/walk/fronts/fronts.json.gz')),heights=parseHeights(read(m.city.heights.path).toString()),ground=terrain(json('data/arlington/layers/terrain.json')).height;
+const fronts=frontsTable(gz('data/arlington/walk/fronts/fronts.json.gz')),heights=parseHeights(read(m.city.heights.path).toString()),ground=terrain(json(m.groundContact?.anchor?.path||'data/arlington/layers/terrain.json')).height;
 
 test('assessor joins target one verified main building and never its detached garage',()=>{
  assert.equal(new Set(data.buildings.map(b=>b[0])).size,data.buildings.length);

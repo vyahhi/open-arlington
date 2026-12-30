@@ -12,7 +12,7 @@ const read=p=>readFileSync(new URL('../../'+p,import.meta.url)),json=p=>JSON.par
 const catalog=json('data/arlington/pilot/center/catalogue.json'),atlas=gz('arlington/pipeline/public/data/atlas.json.gz');
 const fronts=frontsTable(gz('data/arlington/walk/fronts/fronts.json.gz'));
 const manifest=json('data/arlington/walk/manifest.json'),heights=parseHeights(read(manifest.city.heights.path).toString());
-const ground=terrain(json('data/arlington/layers/terrain.json')).height;
+const ground=terrain(json(manifest.groundContact?.anchor?.path||'data/arlington/layers/terrain.json')).height;
 const area=r=>Math.abs(r.reduce((s,a,i)=>{const b=r[(i+1)%r.length];return s+a[0]*b[1]-b[0]*a[1]},0)/2);
 
 test('Center corrections retain source identities and distinguish the public library address',()=>{

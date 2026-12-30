@@ -14,7 +14,7 @@ const json=p=>JSON.parse(read(p)),gz=p=>JSON.parse(gunzipSync(read(p)));
 const manifest=json('data/arlington/walk/manifest.json'),report=json('data/arlington/streets/report.json');
 const layers=Object.fromEntries(manifest.osm.layers.map(r=>['osm:'+r.key,gz(r.path).features]));
 const index=streetIndex(streetSection(layers).paths),fronts=frontsTable(gz('data/arlington/walk/fronts/fronts.json.gz'));
-const heights=parseHeights(read(manifest.city.heights.path).toString()),ground=terrain(json('data/arlington/layers/terrain.json')).height;
+const heights=parseHeights(read(manifest.city.heights.path).toString()),ground=terrain(json(manifest.groundContact?.anchor?.path||'data/arlington/layers/terrain.json')).height;
 const counts={planned:0,address_street_matched:0,front_changed:0,previously_no_front:0,photo_front_preserved:0,roof_and_body_preserved:0},examples=[];
 for(const tile of manifest.tiles)for(const b of gz('data/arlington/walk/'+tile.file).b){
   const info=businessInfo(b[0],{...fronts.get(b[0]),pilot:pilotForRow(b[0])});

@@ -31,7 +31,7 @@ function profileFacing(index,w,max){
   return best||hit;
 }
 const fronts=frontsTable(gz('data/arlington/walk/fronts/fronts.json.gz'));
-const heights=parseHeights(read(manifest.city.heights.path).toString()),ground=terrain(json('data/arlington/layers/terrain.json')).surface;
+const heights=parseHeights(read(manifest.city.heights.path).toString()),ground=terrain(json(manifest.groundContact?.anchor?.path||'data/arlington/layers/terrain.json')).surface;
 const counts={planned:0,window_family_plans:0,mapped_entrances_drawable:0,mapped_buildings:0,recorded_porch_budgets:0,porch_area_constrained:0,
   photo_overrides_preserved:0,body_and_roofs_preserved:0,historic_styles_used:0,historic_family_changes:0},families={},examples=[],mapped=[],historicExamples=[];
 const buildings=manifest.tiles.flatMap(tile=>gz('data/arlington/walk/'+tile.file).b);

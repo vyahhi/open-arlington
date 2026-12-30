@@ -12,7 +12,7 @@ import {parseHeights,terrain,inRings} from '../../medford/walk/src/geo.mjs';
 const root=resolve(import.meta.dirname,'../..');const read=p=>readFileSync(resolve(root,p));const json=p=>JSON.parse(read(p));const gz=p=>JSON.parse(gunzipSync(read(p)));
 const pilot=json('data/arlington/pilot/freeman/pilot.json'), original=gz('arlington/pipeline/public/data/atlas.json.gz');
 const m=json('data/arlington/walk/manifest.json'), heights=parseHeights(read(m.city.heights.path).toString());
-const fronts=frontsTable(gz('data/arlington/walk/fronts/fronts.json.gz')),ground=terrain(json('data/arlington/layers/terrain.json')).height;
+const fronts=frontsTable(gz('data/arlington/walk/fronts/fronts.json.gz')),ground=terrain(json(m.groundContact?.anchor?.path||'data/arlington/layers/terrain.json')).height;
 const area=pts=>Math.abs(pts.reduce((s,p,i)=>{const q=pts[(i+1)%pts.length];return s+p[0]*q[1]-q[0]*p[1]},0)/2);
 
 test('Freeman pilot identifies 20 unique main houses and preserves factual GIS/assessor fields',()=>{

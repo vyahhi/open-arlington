@@ -58,6 +58,7 @@ export function buildingMeshes(THREE, tile, heights, ground, style, opts = {}) {
   };
   for (const b of tile.b) {
     const box = boxOf(b, heights, ground);
+    if (opts.foundationBase) box.base = opts.foundationBase(b, box.base);
     starts.push(tris);
     let bx0 = Infinity, by0 = Infinity, bx1 = -Infinity, by1 = -Infinity;
     for (const poly of b[5])
@@ -164,7 +165,7 @@ export function buildingMeshes(THREE, tile, heights, ground, style, opts = {}) {
 }
 
 /** The ground of a tile: the terrain posts inside it, with the tile's painted texture. */
-export function groundMesh(THREE, i, j, ground, step, texture, style) {
+export function groundMesh(THREE, i, j, ground, step, texture, style, diagonal = "sw-ne") {
   const n = Math.round(TILE_FT / step);
   const pos = [], uv = [], idx = [];
   for (let r = 0; r <= n; r++)
@@ -176,7 +177,8 @@ export function groundMesh(THREE, i, j, ground, step, texture, style) {
   for (let r = 0; r < n; r++)
     for (let q = 0; q < n; q++) {
       const a = r * (n + 1) + q, b = a + 1, c = a + n + 1, d = c + 1;
-      idx.push(a, b, d, a, d, c);
+      if (diagonal === "nw-se") idx.push(a, b, c, b, d, c);
+      else idx.push(a, b, d, a, d, c);
     }
   const g = new THREE.BufferGeometry();
   g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));

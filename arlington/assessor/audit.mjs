@@ -10,7 +10,7 @@ import {pilotForRow,decoratePilot} from '../pilot/profile.mjs';
 const root=new URL('../../',import.meta.url),read=p=>readFileSync(new URL(p,root));
 const json=p=>JSON.parse(read(p)),gz=p=>JSON.parse(gunzipSync(read(p)));
 const m=json('data/arlington/walk/manifest.json'),fronts=frontsTable(gz('data/arlington/walk/fronts/fronts.json.gz'));
-const heights=parseHeights(read(m.city.heights.path).toString()),ground=terrain(json('data/arlington/layers/terrain.json')).height;
+const heights=parseHeights(read(m.city.heights.path).toString()),ground=terrain(json(m.groundContact?.anchor?.path||'data/arlington/layers/terrain.json')).height;
 const counts={planned:0,form_steered:0,floor_count_changed:0,siding_applied:0,color_applied:0,open_porch_records:0,no_open_porch_code:0,photo_precedence:0},examples=[];
 for(const tile of m.tiles)for(const b of gz('data/arlington/walk/'+tile.file).b){
  const info=businessInfo(b[0],{...fronts.get(b[0]),pilot:pilotForRow(b[0])}),p=plan(b,boxOf(b,heights,ground),info,ground);

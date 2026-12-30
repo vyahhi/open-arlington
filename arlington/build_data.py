@@ -207,4 +207,7 @@ def assemble():
     print(json.dumps({'snapshot':manifest['snapshot'],'counts':manifest['counts'],'upstream':'natea/OpenMedford@ea11a70fa5941bbb8d761645ad777114b2d0620e'},indent=2),flush=True)
 
 
-if __name__=='__main__':assemble()
+if __name__=='__main__':
+    assemble()
+    from arlington.terrain.assemble import assemble as ground_contact
+    ground_contact()

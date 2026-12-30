@@ -20,11 +20,18 @@ export function terrain(json) {
     return a * (1 - tc) * (1 - tr) + b * tc * (1 - tr) + d * (1 - tc) * tr + e * tc * tr;
   }
   /**
-   * Height of the drawn ground mesh at a point: each 125 ft cell is two triangles split from its
-   * south-west to its north-east post, as groundMesh builds it. Overlays and the walker use this,
+   * Height of the drawn ground mesh at a point. Cells use the declared diagonal, or the upstream
+   * south-west to north-east default, as groundMesh builds them. Overlays and the walker use this,
    * so they sit exactly on the drawn surface.
    */
   function surface(x, y) {
+    if (g.diagonal === "nw-se") {
+      const fc = Math.max(0, Math.min(cols - 1.0000001, (x - g.west) / g.step));
+      const fr = Math.max(0, Math.min(rows - 1.0000001, (g.north - y) / g.step));
+      const c = Math.floor(fc), r = Math.floor(fr), u = fc - c, w = fr - r;
+      const a = at(c,r), b = at(c+1,r), d = at(c,r+1), e = at(c+1,r+1);
+      return u >= w ? a + u*(b-a) + w*(e-b) : a + w*(d-a) + u*(e-d);
+    }
     const fc = (x - g.west) / g.step, fs = (y - g.north) / g.step;
     const c = Math.floor(fc), s = Math.floor(fs);
     const u = fc - c, w = fs - s;
@@ -33,7 +40,8 @@ export function terrain(json) {
     return u >= w ? za + u * (zb - za) + w * (zd - zb) : za + w * (zc - za) + u * (zd - zc);
   }
   const bounds = {west: g.west, north: g.north, east: g.west + (cols - 1) * g.step, south: g.north - (rows - 1) * g.step};
-  return {height, surface, step: g.step, west: g.west, north: g.north, bounds, min: json.min_ft, max: json.max_ft};
+  surface.grid = g;
+  return {height, surface, diagonal: g.diagonal, step: g.step, west: g.west, north: g.north, bounds, min: json.min_ft, max: json.max_ft};
 }
 
 export const tileOf = (x, y) => [Math.floor(x / TILE_FT), Math.floor(y / TILE_FT)];

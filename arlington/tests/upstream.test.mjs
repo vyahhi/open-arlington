@@ -23,7 +23,7 @@ test('all audited Arlington records survive the upstream tiled data contract',()
 });
 
 test('upstream facade and roof planner fits illustrations inside retained heights',()=>{
-  const ground=terrain(json('data/arlington/layers/terrain.json'));
+  const ground=terrain(json(m.groundContact?.anchor?.path||'data/arlington/layers/terrain.json'));
   let checked=0;
   for(const tile of m.tiles){
     const data=gz('data/arlington/walk/'+tile.file);

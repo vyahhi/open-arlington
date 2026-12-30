@@ -3,11 +3,17 @@
 Native building/height/roof data remain in the retained snapshot; no Mapillary
 acquisition or derived photo analysis is part of this profile.
 """
-from cities import Archive,Grid,Layer,Profile,Streetscape,Town
+from cities import Archive,Grid,Layer,Profile,Streetscape,Town,Terrain
 
 PROFILE=Profile(
     name="arlington",title="Arlington",
     grid=Grid(crs="EPSG:2249",unit="US survey foot",origin=(746000,2977000)),
+    terrain=Terrain(project="MA_CentralEastern_2021_B21",acquired=("2021-03-20","2021-04-24"),
+        raster={"path":"arlington/pipeline/sources/terrain-georef.bsq",
+            "sha256":"9637522533d707048f0893fc52b28a15f31ab92141cf90f3da06d674cf9baed7",
+            "bbox":[735800,2969400,756100,2984800],"cols":1025,"rows":1025,
+            "crs":"EPSG:2249","vertical_unit":"metre","pixel_reference":"center","adjustAspectRatio":False},
+        grid={"west":-10200,"north":7800,"step":25,"cols":813,"rows":617},pit_ft=-20),
     aerial=Layer(name="COQ2025INDEX_POLY",download="https://s3.dualstack.us-east-1.amazonaws.com/download.massgis.digital.mass.gov/images/coq2025_jp2/COQ2025INDEX_POLY.zip",
         sha256="4fbc61e34b24b7785a2715be54e33d98eb3cc7a2612214a63aa84bebfa7c6a59",crs="EPSG:26986",date="2025-03-18 / 2025-04-23",
         metadata="https://www.mass.gov/info-details/massgis-data-2025-aerial-imagery",title="MassGIS 2025 RGB-IR leaf-off orthophotography"),

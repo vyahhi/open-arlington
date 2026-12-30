@@ -1,10 +1,13 @@
 // City-only facade detail policy; the Medford shell, glass and detail meshes still render it.
 import catalogue from '../../data/arlington/openings/catalogue.json' with {type:'json'};
+import {historicForRow,historicOpening} from '../historic/profile.mjs';
 const enabled=typeof location==='undefined'||new URLSearchParams(location.search).get('openings')!=='off';
 const byRow=new Map();for(const r of catalogue.entrances){if(!byRow.has(r.row))byRow.set(r.row,[]);byRow.get(r.row).push(r);}
 const TYPES={
   colonial:{style:'COLONIAL',year:1900,seed:11,width:6.7,height:8.4},
   federal:{style:'FEDERAL',year:1800,seed:11,width:6.7,height:8.8},
+  greek:{style:'GREEK',year:1840,seed:11,width:6.7,height:8.8},
+  italianate:{style:'ITALIANATE',year:1870,seed:7,width:6.7,height:9.1},
   cape:{style:'CAPE',year:1930,seed:11,width:6.7,height:8.1},
   tudor:{style:'TUDOR',year:1930,seed:7,width:6.7,height:8.4},
   victorian:{style:'VICTORIAN',year:1890,seed:7,width:6.7,height:8.8},
@@ -47,14 +50,18 @@ export function projectEntrance(p,r){
   return candidates[0];
 }
 export function decorateOpenings(p,b,ground=null){
+  if(p){const h=historicForRow(b[0],b[1]);if(h)p.historic=h;}
   if(!enabled||!p||p.info?.pilot)return p;
   const home=['house','threedecker','apartment'].includes(p.cls)||p.info?.business?.preserve_body;
-  const form=p.assessor?.condominium?'':p.assessor?.form||p.info?.style||'',family=home&&p.info?.main?windowFamily(form,p.look.year):null;
+  const previousForm=p.assessor?.condominium?'':p.assessor?.form||p.info?.style||'';
+  const previousFamily=home&&p.info?.main?windowFamily(previousForm,p.look.year):null;
+  const historic=home&&previousFamily?historicOpening(p):null,form=historic?.architectural_style||previousForm;
+  const family=historic?.family||previousFamily;
   const candidates=(byRow.get(b[0])||[]).filter(r=>r.structure===b[1]);
   const mapped=candidates.map(r=>projectEntrance(p,r)).filter(Boolean);
   if(!family&&!mapped.length)return p;
   const usable=mapped.filter(r=>!p.shopWalls?.includes(r.wi)&&!p.shed);
-  p.openings={family,form,source:'assessor form/year; dimensions and opening pattern illustrative',
+  p.openings={family,form,previousFamily,historic:!!historic,source:historic?'MHC historical architectural style; dimensions and opening pattern illustrative':'assessor form/year; dimensions and opening pattern illustrative',
     mapped:[],withheld:0,suppress_seeded_side_entry:true,porch:null};
   if(family)p.look.shape='arl-'+family;
   for(const e of usable){
@@ -92,12 +99,13 @@ export function porchCenter(p,w,current,width){
   if(!p.openings?.porch)return current;
   return Math.max(width/2+.5,Math.min(w.len-width/2-.5,current));
 }
-export function entrySidelights(p,width,fallback){return p.openings?.family?width>=7.4&&['colonial','federal'].includes(p.openings.family):fallback;}
-export function entryTransom(p){return !p.openings?.family||['federal','victorian','apartment'].includes(p.openings.family);}
+export function entrySidelights(p,width,fallback){return p.openings?.family?width>=7.4&&['colonial','federal','greek'].includes(p.openings.family):fallback;}
+export function entryTransom(p){return !p.openings?.family||['federal','victorian','apartment','greek','italianate'].includes(p.openings.family);}
 export function entryPortico(p,fallback){return p.openings?.family?false:fallback;}
 export function openingsRecord(p){
-  if(!p.openings)return {};
-  return {openings:{family:p.openings.family,form:p.openings.form,porch:p.openings.porch,
+  const historic=p?.historic?{historic:p.historic,historicStyleApplied:!!p.openings?.historic}:{};
+  if(!p.openings)return historic;
+  return {...historic,openings:{family:p.openings.family,form:p.openings.form,porch:p.openings.porch,
     entrances:p.openings.mapped.map(e=>({id:e.source.id,point:e.source.point,projected:e.point,offset_ft:+e.d.toFixed(2),wall:e.wi,u:+e.u.toFixed(2),kind:e.source.tags.entrance,source:e.source.source})),
     note:'Window proportions, sash patterns, door style and porch dimensions are illustrative; mapped entrance locations and assessor porch areas are identified separately.'}};
 }

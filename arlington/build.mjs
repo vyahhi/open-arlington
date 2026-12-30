@@ -170,6 +170,7 @@ const plugin={name:'arlington-city-profile',setup(api){
     }
     if(file==='views.mjs')code=code.replace(/export const VIEWS = \{[\s\S]*?\n\};/,'export const VIEWS = '+views+';');
     if(file==='ui.mjs'){
+      code='import {historicEvidence} from "../../../arlington/historic/profile.mjs";\n'+code;
       code='import {openingsEvidence} from "../../../arlington/openings/profile.mjs";\n'+code;
       code='import {installInspectorLayout} from "../../../arlington/inspector-layout.mjs";\nimport {businessEvidence,businessCard} from "../../../arlington/businesses/profile.mjs";\nimport {assessorEvidence} from "../../../arlington/assessor/profile.mjs";\nimport {pilotEvidence} from "../../../arlington/pilot/evidence.mjs";\n'+code;
       patch('  function wire() {','  function wire() {\n    installInspectorLayout();');
@@ -184,6 +185,7 @@ const plugin={name:'arlington-city-profile',setup(api){
       patch('${assessorEvidence(rec,esc)}','${assessorEvidence(rec,esc)}${businessEvidence(rec,esc)}');
       patch('${businessEvidence(rec,esc)}','${businessEvidence(rec,esc)}${rec.streetEvidence?`<p class="small">Entrance side inferred from the assessor address street: ${esc(rec.streetEvidence.matched_street)}. Door and porch positions remain illustrative.</p>`:""}');
       patch('${businessEvidence(rec,esc)}','${businessEvidence(rec,esc)}${openingsEvidence(rec,esc)}');
+      patch('${openingsEvidence(rec,esc)}','${openingsEvidence(rec,esc)}${historicEvidence(rec,esc)}');
       patch('      if (it.kind === "Address") {','      if(it.kind==="Business"){state.place=null;mv().goTo(it.x,it.y,it.heading||0);showInfo(businessCard(it.business,esc));}\n      else if (it.kind === "Address") {');
       patch('        mv().goPlace(it.x, it.y, 0);','        if(it.landmark){state.place=null;mv().goAddress(it.x,it.y);}else mv().goPlace(it.x, it.y, 0);');
       patch('${it.kind}</small>', '${it.kind}${it.detail?" · "+esc(it.detail):""}</small>');
@@ -196,6 +198,7 @@ const plugin={name:'arlington-city-profile',setup(api){
       code=code.replace('"Transit: MBTA, approximate",','"Transit is not loaded in this Arlington snapshot",');
       patch('$("#sources").textContent = "Sources: " + all.join(" · ");','$("#sources").textContent = "Sources: " + all.join(" · ");\n    $("#sources").insertAdjacentHTML("beforeend",` · <a href="../../data/arlington/businesses/LICENSE.txt">Business data: OSM / Overture · sources and licences</a>`);');
       patch('Business data: OSM / Overture · sources and licences</a>','Business data: OSM / Overture · sources and licences</a> · <a href="../../data/arlington/search/NOTICE.txt">Public places: OpenStreetMap</a> · <a href="../../data/arlington/streets/NOTICE.txt">Town streets / poles · methods and terms</a>');
+      patch('Public places: OpenStreetMap</a>','Public places: OpenStreetMap</a> · <a href="../../data/arlington/historic/NOTICE.txt">Historic styles: MHC / MassGIS</a>');
       patch('Town streets / poles · methods and terms</a>', 'Town streets / poles · methods and terms</a> · <a href="../../data/arlington/environment/NOTICE.txt">Sidewalks, crossings, fences & trees · methods</a>');
       code=code.replace('"Structures, parcels and addresses: MassGIS"','"Structures: MassGIS and Arlington GIS; parcels and addresses: MassGIS"');
       code=code.replace('Outline: MassGIS Building Structures.','Outline: MassGIS or Town of Arlington GIS, identified in the source catalogue.');
@@ -204,9 +207,10 @@ const plugin={name:'arlington-city-profile',setup(api){
       patch('heading: 0, place: named.key','heading: named.heading_deg || 0, place: named.key');
       patch('return {mode, city, ...view};','return {mode, city, ...view, assessor:q.get("assessor")==="off"?"off":null, pilot: ["off","freeman","center"].includes(q.get("pilot")) ? q.get("pilot") : null};');
       patch('return {mode, city, ...view, assessor:', 'return {mode, city, ...view, openings:q.get("openings")==="off"?"off":null, assessor:');
+      patch('return {mode, city, ...view, openings:', 'return {mode, city, ...view, historic:q.get("historic")==="off"?"off":null, openings:');
       patch('export function writeState(s) {\n  const q = new URLSearchParams();','export function writeState(s) {\n  const q = new URLSearchParams();\n  if (["off","freeman","center"].includes(s.pilot)) q.set("pilot",s.pilot);');
       patch('  if (["off","freeman","center"].includes(s.pilot)) q.set("pilot",s.pilot);', '  if (["off","freeman","center"].includes(s.pilot)) q.set("pilot",s.pilot);\n  if(s.assessor==="off")q.set("assessor","off");');
-      patch('  if(s.assessor==="off")q.set("assessor","off");','  if(s.assessor==="off")q.set("assessor","off");\n  if(s.openings==="off")q.set("openings","off");');
+      patch('  if(s.assessor==="off")q.set("assessor","off");','  if(s.assessor==="off")q.set("assessor","off");\n  if(s.openings==="off")q.set("openings","off");\n  if(s.historic==="off")q.set("historic","off");');
       code=code.replace('name, kind, dbh: dbh >= 0','name, kind, height: Number(t[col("Height")]) || null, dbh: dbh >= 0');
     }
     if(file==='green-plan.mjs'){

@@ -8,6 +8,9 @@ from cities import Archive,Grid,Layer,Profile,Streetscape,Town
 PROFILE=Profile(
     name="arlington",title="Arlington",
     grid=Grid(crs="EPSG:2249",unit="US survey foot",origin=(746000,2977000)),
+    historic=Layer(name="MHCINV_PT",download="https://s3.us-east-1.amazonaws.com/download.massgis.digital.mass.gov/shapefiles/state/MHC_Inventory_SHP.zip",
+        sha256="e858031c97d21b23deddea5c6239e153f3b50ed4d5f43c7f486d445035bd235d",crs="EPSG:26986",date="2026-06-04",
+        metadata="https://www.mass.gov/info-details/massgis-data-mhc-historic-inventory",title="MassGIS MHC Historic Inventory, June 2026"),
     town=Town(
         town_id=10,snapshot="arlington-2026-12-28",out="data/arlington",page="arlington/atlas.html",
         parcel_archive=Archive(url='https://s3.us-east-1.amazonaws.com/download.massgis.digital.mass.gov/shapefiles/l3parcels/L3_SHP_M010_ARLINGTON.zip',sha256='d87d7231fcb037eaa703a137505187e2ec31fe2ca95a145d0e38598161d1211f',path="arlington/pipeline/sources/parcels.zip",retrieved='2026-12-28T20:58:49.941653+00:00',modified="",title="MassGIS Arlington parcels"),

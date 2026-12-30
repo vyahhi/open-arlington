@@ -241,6 +241,7 @@ class Profile:
     traffic_pages: tuple[str, ...] = ()  # pages under viewer/ that street_build.py fills with the traffic bundle
     town: Town | None = None             # MassGIS town layers, for a city built from statewide data
     streetscape: Streetscape | None = None
+    historic: Layer | None = None        # optional public historic inventory; digest of its distribution archive
 
     def __post_init__(self):
         # A section left out stops any command that reads it, with the city and section named.

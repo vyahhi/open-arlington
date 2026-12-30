@@ -1,9 +1,10 @@
 # Property API pilot
 
-Checked 2026-12-29. This extends the source audit into a runnable acquisition and
-matching pilot. No property API response has been acquired yet: RentCast needs
-account sign-in/API access. No renderer changes or facade accuracy gains are
-claimed from documentation or synthetic test records.
+Checked 2026-12-29. The owner skipped RentCast on 2026-12-30 UTC after signing
+in: plan activation presented card entry and recurring terms. No plan or API key
+was activated, and no property API request was made. Keep this optional importer
+offline unless the owner explicitly resumes it. The implemented open-data
+alternative is documented in [historic-styles.md](historic-styles.md).
 
 ## RentCast: prepared for the first sample
 
@@ -101,7 +102,7 @@ account, key, purchase, API call or persistent data cache was created.
 
 ## Current status
 
-- RentCast: importer and offline tests prepared; live sign-in/key/quota pending.
+- RentCast: owner skipped live acquisition; importer remains offline, with no plan/key activation or API calls.
 - Zillow: official route and application text prepared; no request sent.
 - ATTOM: useful fields identified; public/persistent use needs a separate licence.
 - Existing public town data and deployed application are unchanged by this pilot.

@@ -33,7 +33,7 @@ function profileFacing(index,w,max){
 const fronts=frontsTable(gz('data/arlington/walk/fronts/fronts.json.gz'));
 const heights=parseHeights(read(manifest.city.heights.path).toString()),ground=terrain(json('data/arlington/layers/terrain.json')).surface;
 const counts={planned:0,window_family_plans:0,mapped_entrances_drawable:0,mapped_buildings:0,recorded_porch_budgets:0,porch_area_constrained:0,
-  photo_overrides_preserved:0,body_and_roofs_preserved:0},families={},examples=[],mapped=[];
+  photo_overrides_preserved:0,body_and_roofs_preserved:0,historic_styles_used:0,historic_family_changes:0},families={},examples=[],mapped=[],historicExamples=[];
 const buildings=manifest.tiles.flatMap(tile=>gz('data/arlington/walk/'+tile.file).b);
 for(const b of buildings){
   const info=businessInfo(b[0],{...fronts.get(b[0]),pilot:pilotForRow(b[0])});
@@ -46,6 +46,7 @@ for(const b of buildings){
   if(info.pilot){assert.equal(JSON.stringify(p.look),look);assert.equal(p.front,oldFront);assert.ok(!p.openings);counts.photo_overrides_preserved++;}
   if(!p.openings)continue;
   const o=p.openings;if(o.family){counts.window_family_plans++;families[o.family]=(families[o.family]||0)+1;}
+  if(o.historic){counts.historic_styles_used++;if(o.family!==o.previousFamily)counts.historic_family_changes++;}
   counts.mapped_entrances_drawable+=o.mapped.length;if(o.mapped.length){counts.mapped_buildings++;mapped.push({row:b[0],structure:b[1],address:info.address,entrances:o.mapped.map(e=>e.source.id)});}
   if(o.porch?.recorded_area_sqft>0)counts.recorded_porch_budgets++;
   const tiers=openingPorchLevels(p,assessorPorch(p)??porchLevels(p));
@@ -55,16 +56,21 @@ for(const b of buildings){
   }
   const w=p.walls[p.front];if(!w||!w.streetD||w.streetD>100||!o.family)continue;
   const wanted=!examples.some(e=>e.family===o.family)||tiers&&o.porch?.recorded_area_sqft>0&&!examples.some(e=>e.porch?.recorded_area_sqft>0);
-  if(!wanted)continue;
+  const historicWanted=o.historic&&o.family!==o.previousFamily&&!historicExamples.some(e=>e.family===o.family);
+  if(!wanted&&!historicWanted)continue;
   const x=(w.x0+w.x1)/2+w.nx*w.streetD,y=(w.y0+w.y1)/2+w.ny*w.streetD;
   if(buildings.some(b=>b[5].some(poly=>inRings(x*10,y*10,poly))))continue;
-  examples.push({row:b[0],structure:b[1],address:info.address,family:o.family,porch:tiers?o.porch:null,
-      view:[+x.toFixed(1),+y.toFixed(1),Math.round((Math.atan2(-w.nx,-w.ny)*180/Math.PI+360)%360)]});
+  const example={row:b[0],structure:b[1],address:info.address,family:o.family,porch:tiers?o.porch:null,
+      view:[+x.toFixed(1),+y.toFixed(1),Math.round((Math.atan2(-w.nx,-w.ny)*180/Math.PI+360)%360)]};
+  if(wanted)examples.push(example);
+  if(historicWanted)historicExamples.push({...example,previous_family:o.previousFamily,mhc_id:p.historic.mhc_id,style:p.historic.architectural_style});
 }
 const report={schema:1,counts,families,mapped_buildings:mapped,examples,source_audit:catalogue.source_audit,
-  limits:['No measured town-wide window count, dimensions or placement is available. Families and trim are illustration informed by whole-building assessor style.',
+  limits:['No measured town-wide window count, dimensions or placement is available. Families and trim are illustration informed by whole-building assessor style or matched MHC historical style.',
     'Only explicitly mapped, unambiguously matched entrances are located from OSM. Photo-supported buildings and commercial shop layouts take precedence.',
     'OFP is an aggregate area budget. Front porch position, proportions, tiers and steps remain inferred; no assessor sketch geometry has been imported.',
     'Source footprint, body/floor geometry, heights and main roofs are unchanged.']};
 writeFileSync(new URL('data/arlington/openings/report.json',root),JSON.stringify(report,null,2)+'\n');
+writeFileSync(new URL('data/arlington/historic/report.json',root),JSON.stringify({schema:1,styles_used:counts.historic_styles_used,family_changes:counts.historic_family_changes,examples:historicExamples,
+  note:'Only illustrative window/door families change; historical styles are not current facade measurements.'},null,2)+'\n');
 console.log('Window / door / porch audit:',counts,families);

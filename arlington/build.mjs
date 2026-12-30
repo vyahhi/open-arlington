@@ -93,6 +93,8 @@ const plugin={name:'arlington-city-profile',setup(api){
       patch('detailBay({width, height, kind: wood ? "wood" : "brick", style, quality: 0, trim: "#ffffff", accent: "#ffffff"}', 'detailBay({width, height, kind: wood ? "wood" : "brick", style, quality: 0, trim: "#ffffff", accent: "#ffffff",...openingMask(shape)}');
     }
     if(file==='data.mjs'){
+      patch('m.city.layers.map(async ref => {','m.city.layers.filter(ref=>ctx.state.aerial!=="off"||!ref.key.startsWith("aerial-")).map(async ref => {');
+      patch('    await Promise.all(tasks);','    data.aerialSupport=null;\n    if(city&&ctx.state.aerial!=="off"&&m.aerial?.support)tasks.push(getJSON(m.aerial.support.path).then(d=>data.aerialSupport=d));\n    await Promise.all(tasks);');
       code='import {pedestrianPaths,pedestrianNavigator} from "../../../arlington/environment/profile.mjs";\n'+code;
       code='import {configureStreets} from "../../../arlington/streets/profile.mjs";\n'+code;
       patch('    await Promise.all(tasks);','    await Promise.all(tasks);\n    if(raw["city:street-profile"])raw["osm:streets"]=raw["city:street-profile"];\n    configureStreets(raw);');
@@ -111,9 +113,17 @@ const plugin={name:'arlington-city-profile',setup(api){
       code=code.replace('End of this street. Turn round, or tap the map to choose another street.','End of this path. Turn round, or tap the map to choose another route.').replace('A building is in the way.','A building or mapped barrier is in the way.');
     }
     if(file==='style.mjs'){
+      patch('{layer: "city:driveways", kind: "fill", color: "#9c9890", source: "City", illustration: "paving colour"},','{layer: "city:driveways", kind: "fill", color: "#9c9890", source: "City", illustration: "paving colour"},\n    {layer:"city:aerial-driveways",kind:"fill",color:"#5b5d61",source:"MassGIS",illustration:"2025 aerial-derived paving candidate; use, material and edges unverified"},\n    {layer:"city:aerial-paths",kind:"fill",color:"#b7b1a4",source:"MassGIS",illustration:"2025 aerial-derived narrow paving candidate; no public-access claim"},');
       patch('export function roadWidth(tags) {','export function roadWidth(tags) {\n  const reconciled=Number(tags["arlington:draw_surface_ft"]);if(reconciled>=10&&reconciled<=120)return reconciled;\n  const town=Number(tags["arlington:surface_ft"]);if(town>=10&&town<=90)return town;');
     }
     if(file==='streets.mjs'){
+      // The aerial catalogue already groups holes with their polygon. Preserve
+      // that topology: the upstream even-odd first-vertex heuristic can mistake
+      // a hole touching the outer boundary for another solid paved polygon.
+      patch('polygonsOf(lines(f.g))','f.p?.basis==="aerial-rgbir-2025-v1"?[f.g]:polygonsOf(lines(f.g))');
+      patch('drives: areas(["city:driveways"]','drives: areas(["city:driveways","city:aerial-driveways"]');
+      patch('    footpaths,\n    pathKinds,','    footpaths:[...footpaths,...areas(["city:aerial-paths"])],\n    pathKinds:[...pathKinds,...areas(["city:aerial-paths"]).map(()=>1)],');
+      patch('  const illustration = {roads:', '  const illustration = {aerial:layers["city:aerial-driveways"]?"2025 MassGIS RGB-IR: automated paving/vegetation interpretation; approximate edges, unverified use/material/access":null,roads:');
       patch('({line, w: roadWidth(f.tags)})','({line, w: roadWidth(f.tags), recorded:!!f.tags["arlington:surface_ft"]})');
       patch('fitRoad(rl.line, rl.w, walkGrid(), treesNear)','layers["city:walking"]||rl.recorded?widen(rl.line,rl.w):fitRoad(rl.line, rl.w, walkGrid(), treesNear)');
       patch('if (f.kind !== "line" || f.tags.highway === "steps") continue;', 'if (f.kind !== "line" || f.tags.highway === "steps" || f.tags.footway === "crossing" || f.tags.bridge === "yes" || f.tags.tunnel === "yes") continue;');
@@ -200,6 +210,7 @@ const plugin={name:'arlington-city-profile',setup(api){
       patch('Business data: OSM / Overture · sources and licences</a>','Business data: OSM / Overture · sources and licences</a> · <a href="../../data/arlington/search/NOTICE.txt">Public places: OpenStreetMap</a> · <a href="../../data/arlington/streets/NOTICE.txt">Town streets / poles · methods and terms</a>');
       patch('Public places: OpenStreetMap</a>','Public places: OpenStreetMap</a> · <a href="../../data/arlington/historic/NOTICE.txt">Historic styles: MHC / MassGIS</a>');
       patch('Town streets / poles · methods and terms</a>', 'Town streets / poles · methods and terms</a> · <a href="../../data/arlington/environment/NOTICE.txt">Sidewalks, crossings, fences & trees · methods</a>');
+      patch('Historic styles: MHC / MassGIS</a>','Historic styles: MHC / MassGIS</a> · <a href="../../data/arlington/aerial/NOTICE.txt">2025 aerial ground / vegetation · MassGIS</a>');
       code=code.replace('"Structures, parcels and addresses: MassGIS"','"Structures: MassGIS and Arlington GIS; parcels and addresses: MassGIS"');
       code=code.replace('Outline: MassGIS Building Structures.','Outline: MassGIS or Town of Arlington GIS, identified in the source catalogue.');
     }
@@ -208,9 +219,11 @@ const plugin={name:'arlington-city-profile',setup(api){
       patch('return {mode, city, ...view};','return {mode, city, ...view, assessor:q.get("assessor")==="off"?"off":null, pilot: ["off","freeman","center"].includes(q.get("pilot")) ? q.get("pilot") : null};');
       patch('return {mode, city, ...view, assessor:', 'return {mode, city, ...view, openings:q.get("openings")==="off"?"off":null, assessor:');
       patch('return {mode, city, ...view, openings:', 'return {mode, city, ...view, historic:q.get("historic")==="off"?"off":null, openings:');
+      patch('return {mode, city, ...view, historic:', 'return {mode, city, ...view, aerial:q.get("aerial")==="off"?"off":null, historic:');
       patch('export function writeState(s) {\n  const q = new URLSearchParams();','export function writeState(s) {\n  const q = new URLSearchParams();\n  if (["off","freeman","center"].includes(s.pilot)) q.set("pilot",s.pilot);');
       patch('  if (["off","freeman","center"].includes(s.pilot)) q.set("pilot",s.pilot);', '  if (["off","freeman","center"].includes(s.pilot)) q.set("pilot",s.pilot);\n  if(s.assessor==="off")q.set("assessor","off");');
       patch('  if(s.assessor==="off")q.set("assessor","off");','  if(s.assessor==="off")q.set("assessor","off");\n  if(s.openings==="off")q.set("openings","off");\n  if(s.historic==="off")q.set("historic","off");');
+      patch('  if(s.historic==="off")q.set("historic","off");','  if(s.historic==="off")q.set("historic","off");\n  if(s.aerial==="off")q.set("aerial","off");');
       code=code.replace('name, kind, dbh: dbh >= 0','name, kind, height: Number(t[col("Height")]) || null, dbh: dbh >= 0');
     }
     if(file==='green-plan.mjs'){
@@ -219,12 +232,20 @@ const plugin={name:'arlington-city-profile',setup(api){
       patch('  return {lidar: false, id: t.id,', '  return {crownDerived:!!t.crownDerived,lidar: false, id: t.id,');
     }
     if(file==='green.mjs'){
+      code='import {aerialShrubSupported} from "../../../arlington/aerial/profile.mjs";\n'+code;
+      patch('.filter(s => clearOf([road, onWalk, pathAt, driveAt], s[1], -s[2], s[3] / 2))','.filter(s => aerialShrubSupported(data.aerialSupport,s[1],-s[2],s[3]/2)&&clearOf([road, onWalk, pathAt, driveAt], s[1], -s[2], s[3] / 2))');
+      patch('g.name = "trees and greenery";','g.name = "trees and greenery";\n    g.userData.aerialShrubs=data.aerialSupport?shrubs.map(s=>({x:s[1],y:-s[2],radius:s[3]/2})):null;');
+      patch('shrubs: "shrubs along park edges and the street side of houses, illustrated (no record maps them)"','shrubs: "illustrative shrubs constrained by visible 2025 MassGIS near-infrared vegetation; height, shape and species unmeasured"');
       code='import {applyTreeProfiles} from "../../../arlington/environment/profile.mjs";\n'+code;
       patch('table = treeTable(data.trees || []);','table = treeTable(data.trees || []);\n    applyTreeProfiles(table,canopyDoc);');
       code=code.replace('../../data/medford/walk/green/canopy.json.gz',`../../data/arlington/environment/canopy.json.gz?v=${dataVersion}`);
       code=code.replace('const sized = t.height ?', 'const sized = t.recordedHeight ? `<p>Town inventory recorded height: ${esc(t.height)} ft. ${t.crownDerived?"Crown envelope about "+esc(t.crown)+" ft across, estimated from nearby 2021 LiDAR foliage; overlapping crowns unresolved.":"Crown width is illustrative."} Crown shape remains illustrative.</p>` : t.height ?');
       code=code.replace('crown about ${esc(t.crown)} ft across, as detected.','local foliage envelope about ${esc(t.crown)} ft across, derived from sampled vegetation; not an individual-tree survey.');
       code=code.replaceAll('height and width as recorded','height and derived foliage envelope; crown width approximate');
+    }
+    if(file==='ground.mjs'){
+      patch('"Roads and driveways": "asphalt texture; " + s.illustration.roads','"Roads and driveways": (s.illustration.aerial?s.illustration.aerial+"; ":"")+"asphalt texture; " + s.illustration.roads');
+      patch('"Sidewalks and paths": "paving texture"','"Sidewalks and paths": (s.illustration.aerial?s.illustration.aerial+"; ":"")+"paving texture"');
     }
     // Shared modules see local feet. These are the only geographic origin constants.
     code=code.replaceAll('763000',String(city.grid.origin[0])).replaceAll('2978000',String(city.grid.origin[1]));

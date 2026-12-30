@@ -6,3 +6,5 @@ pyproj==3.8.0
 pyshp==3.2.0
 scipy==1.18.1
 shapely==2.2.0
+rasterio==1.5.2
+Pillow==13.0.0

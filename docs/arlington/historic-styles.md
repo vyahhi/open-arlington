@@ -60,13 +60,13 @@ no separate form photograph/sketch rights are assumed.
 
 | Source | What it could improve | Current status |
 | --- | --- | --- |
-| [2025 MassGIS aerial imagery](https://www.mass.gov/info-details/massgis-data-2025-aerial-imagery) | Driveways, paths, parking, additions and vegetation context | 15 cm leaf-off imagery, no data-use restrictions. Pilot ground-surface extraction before any town-wide changes; aerial pixels are not wall-paint evidence. |
+| [2025 MassGIS aerial imagery](https://www.mass.gov/info-details/massgis-data-2025-aerial-imagery) | Driveways, paths, parking, additions and vegetation context | Implemented: [automatic residential paving and shrub-support pass](aerial-ground.md). Current wall paint, exact entrances and public access remain unknown. |
 | Arlington original EdgeOfPavement, ImperviousSurface and PavementMarking layers | Actual road/driveway edges, planting strips and corner shapes | Source-layer names verified in the Town vector basemap. The tile service disables export; obtain the original vectors through normal GIS/public-record channels. No request has been sent and disabled export has not been bypassed. |
 | [MassDOT pedestrian curb cuts](https://gis.massdot.state.ma.us/arcgis/rest/services/Assets/PedestrianCurbCuts/FeatureServer/0) | Better ramp/corner anchors | Earlier audit confirmed 63 points inside Arlington, public-domain terms. Partial coverage; do not infer an accessible route or road crossing from a ramp point alone. |
 | MHC inventory forms and local historical surveys | More specific original form/material descriptions for selected houses | Useful dated evidence; availability and rights for individual documents/images need checking before importing more than these bulk style facts. |
 
-The strongest next street-view data pass is actual ground/site geometry from
-original Town vectors or a validated 2025 aerial pilot. Additional national
+After the automatic aerial pass, original Town pavement/site vectors remain the
+best way to replace approximate ground edges with mapped ones. Additional national
 property APIs would not resolve those placements or provide measured windows.
 Rich current assessor color/material records still require an authorized bulk
 export; the refused portal has not been retried.

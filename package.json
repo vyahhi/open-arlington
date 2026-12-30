@@ -14,6 +14,8 @@
     "search:data": ".venv/bin/python arlington/search/assemble.py",
     "historic:data": ".venv/bin/python arlington/historic/assemble.py",
     "historic:fetch": ".venv/bin/python arlington/historic/fetch.py",
+    "aerial:fetch": ".venv/bin/python arlington/aerial/fetch.py",
+    "aerial:data": ".venv/bin/python arlington/aerial/assemble.py",
     "streets:data": ".venv/bin/python arlington/streets/assemble.py && node arlington/streets/audit.mjs",
     "openings:data": ".venv/bin/python arlington/openings/assemble.py && node arlington/openings/audit.mjs",
     "center:measure": ".venv/bin/python arlington/pilot/center/measure_tower.py",

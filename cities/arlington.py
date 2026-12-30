@@ -8,6 +8,9 @@ from cities import Archive,Grid,Layer,Profile,Streetscape,Town
 PROFILE=Profile(
     name="arlington",title="Arlington",
     grid=Grid(crs="EPSG:2249",unit="US survey foot",origin=(746000,2977000)),
+    aerial=Layer(name="COQ2025INDEX_POLY",download="https://s3.dualstack.us-east-1.amazonaws.com/download.massgis.digital.mass.gov/images/coq2025_jp2/COQ2025INDEX_POLY.zip",
+        sha256="4fbc61e34b24b7785a2715be54e33d98eb3cc7a2612214a63aa84bebfa7c6a59",crs="EPSG:26986",date="2025-03-18 / 2025-04-23",
+        metadata="https://www.mass.gov/info-details/massgis-data-2025-aerial-imagery",title="MassGIS 2025 RGB-IR leaf-off orthophotography"),
     historic=Layer(name="MHCINV_PT",download="https://s3.us-east-1.amazonaws.com/download.massgis.digital.mass.gov/shapefiles/state/MHC_Inventory_SHP.zip",
         sha256="e858031c97d21b23deddea5c6239e153f3b50ed4d5f43c7f486d445035bd235d",crs="EPSG:26986",date="2026-06-04",
         metadata="https://www.mass.gov/info-details/massgis-data-mhc-historic-inventory",title="MassGIS MHC Historic Inventory, June 2026"),
@@ -32,6 +35,8 @@ PROFILE=Profile(
             "town-roads":Layer(name="Arlington_Roads",sha256="cbe56949d55590ca2d872a4ef2d7ebd3adda11f1da37e1ada9c76221d47191e5",crs="EPSG:2249",download="https://services2.arcgis.com/s1Sh73K7qtP9JdrG/arcgis/rest/services/Arlington_Roads/FeatureServer/0"),
             "town-poles":Layer(name="Arlington_Street_Poles",sha256="3254900a45027cd2819d12fdb29690e8762cf672dda00355607c5317260e32de",crs="EPSG:2249",download="https://services2.arcgis.com/s1Sh73K7qtP9JdrG/arcgis/rest/services/Arlington_Street_Poles/FeatureServer/0"),
             "town-trees":Layer(name="Public Shade Trees",sha256="5bc5a21917bd8203e0ee2bd2eabb49809bdc144d09dc369027322e65b0c3bb21",rows=10927,title="Normalized retained planted/nonremoved tree snapshot",crs="EPSG:2249",download="https://services2.arcgis.com/s1Sh73K7qtP9JdrG/arcgis/rest/services/Public_Shade_Trees/FeatureServer/0"),
+            "town-structure-mask":Layer(name="Arlington_Structures_(view)",sha256="36aa120df7258af922f90fb1b7fdc543ecb0b24bc7bd2d644dc4bb96ae68ee0e",rows=18500,crs="EPSG:2249",title="Retained active Town structure outlines; paving exclusion only",
+                download="https://services2.arcgis.com/s1Sh73K7qtP9JdrG/arcgis/rest/services/Arlington_Structures_(view)/FeatureServer/4"),
         },
     ),
 )

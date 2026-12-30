@@ -242,6 +242,7 @@ class Profile:
     town: Town | None = None             # MassGIS town layers, for a city built from statewide data
     streetscape: Streetscape | None = None
     historic: Layer | None = None        # optional public historic inventory; digest of its distribution archive
+    aerial: Layer | None = None          # public RGB-IR orthophoto index; tile receipts live with the adapter
 
     def __post_init__(self):
         # A section left out stops any command that reads it, with the city and section named.

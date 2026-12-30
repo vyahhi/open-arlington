@@ -61,7 +61,7 @@ no separate form photograph/sketch rights are assumed.
 | Source | What it could improve | Current status |
 | --- | --- | --- |
 | [2025 MassGIS aerial imagery](https://www.mass.gov/info-details/massgis-data-2025-aerial-imagery) | Driveways, paths, parking, additions and vegetation context | Implemented: [automatic residential paving and shrub-support pass](aerial-ground.md). Current wall paint, exact entrances and public access remain unknown. |
-| Arlington original EdgeOfPavement, ImperviousSurface and PavementMarking layers | Actual road/driveway edges, planting strips and corner shapes | Source-layer names verified in the Town vector basemap. The tile service disables export; obtain the original vectors through normal GIS/public-record channels. No request has been sent and disabled export has not been bypassed. |
+| Arlington original EdgeOfPavement, ImperviousSurface and PavementMarking layers | Actual road/driveway edges, planting strips and corner shapes | [Acquisition audit and prepared request](pavement-vectors.md): source folders require a token; public basemaps disable export; no original export found. No request sent. |
 | [MassDOT pedestrian curb cuts](https://gis.massdot.state.ma.us/arcgis/rest/services/Assets/PedestrianCurbCuts/FeatureServer/0) | Better ramp/corner anchors | Earlier audit confirmed 63 points inside Arlington, public-domain terms. Partial coverage; do not infer an accessible route or road crossing from a ramp point alone. |
 | MHC inventory forms and local historical surveys | More specific original form/material descriptions for selected houses | Useful dated evidence; availability and rights for individual documents/images need checking before importing more than these bulk style facts. |
 

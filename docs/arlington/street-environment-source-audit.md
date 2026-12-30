@@ -13,6 +13,11 @@ Audit: 29 December 2026. This research preceded the [implemented pedestrian envi
 
 ### 1. Town pavement geometry: highest-value geometry lead
 
+Follow-up: the [2026-12-30 acquisition audit](pavement-vectors.md) checked the
+public Hub, downloadable packages, hosted feature services and current Town
+basemaps. No original export was obtained. Source folders require a token and
+basemap exports remain disabled; an exact data request is prepared but unsent.
+
 [Arlington Basemap with Labels](https://www.arcgis.com/home/item.html?id=dde1a4fd834b49f7807060a3d958c9ce) publishes these relevant source-layer definitions in its [public vector style](https://tiles.arcgis.com/tiles/s1Sh73K7qtP9JdrG/arcgis/rest/services/Arlington_Basemap_with_Labels/VectorTileServer/resources/styles/root.json):
 
 - `EdgeOfPavement_line:1` and `:2`;

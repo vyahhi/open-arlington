@@ -4,12 +4,11 @@ import {readFileSync} from 'node:fs';
 import {gunzipSync} from 'node:zlib';
 import {normalize,rank} from '../search/matching.mjs';
 import {placeSearchRows,atlasPlaceEntries} from '../search/places.mjs';
-import {businessSearchRows} from '../businesses/profile.mjs';
 
 const read=p=>readFileSync(new URL('../../'+p,import.meta.url));
 const places=JSON.parse(read('data/arlington/search/places.json')).places;
 const snapshot=JSON.parse(gunzipSync(read('data/arlington/atlas.json.gz')));
-const rows=[...placeSearchRows(),...businessSearchRows(normalize)];
+const rows=placeSearchRows();
 
 test('landmarks resolve short names, aliases, reordered words and modest spelling errors',()=>{
   for(const [query,name] of [
@@ -54,7 +53,7 @@ test('public places have attributed source geometry and stable native parcel lin
     const p=places.find(p=>p.name===name),e=entries.find(e=>e[1]===name);
     assert.ok(e,name);assert.equal(snapshot.p[e[3][1]][0],p.parcel);
   }
-  const allowed=['id','name','aliases','category','xy','address','parcel','source'];
+  const allowed=['id','name','aliases','category','xy','address','parcel','source','sources','quality','business'];
   for(const p of places){
     assert.deepEqual(Object.keys(p).sort(),allowed.toSorted());
     assert.ok(p.xy.every(Number.isFinite));
@@ -62,13 +61,15 @@ test('public places have attributed source geometry and stable native parcel lin
       assert.equal(p.source.license,'ODbL-1.0');
       assert.equal(p.source.url,'https://www.openstreetmap.org/'+p.id);
       assert.ok(p.source.snapshot);
+    }else if(p.source.provider==='MassGIS / DESE'){
+      assert.equal(p.source.license,'public-domain');assert.equal(p.source.edition,'2026-11-09');
     }else{
       assert.equal(p.source.provider,'Overture');assert.equal(p.source.release,'2026-12-16.0');
-      assert.deepEqual(p.source.licenses,['Apache-2.0','CDLA-Permissive-2.0']);
-      assert.equal(p.source.verification.url,'https://www.mathschool.com/locations/arlington');
-      assert.equal(p.address,'50 Mill Street');assert.equal(p.parcel,'F_748278_2977764');
-      assert.equal(p.source.confidence,.77,'Keep the original confidence; this is an explicit verified exception');
+      assert.ok(p.source.licenses.every(l=>['Apache-2.0','CDLA-Permissive-2.0','CC0-1.0'].includes(l)));
+
     }
   }
-  assert.equal(places.filter(p=>p.source.provider==='Overture').length,1);
+  const rsm=places.find(p=>p.name==='Russian School of Mathematics (RSM)');
+  assert.equal(rsm.source.confidence,.77);assert.equal(rsm.source.verification.url,'https://www.mathschool.com/locations/arlington');
+  assert.equal(rsm.address,'50 Mill Street');
 });

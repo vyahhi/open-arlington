@@ -1,7 +1,7 @@
 // Shared Arlington ranking; the upstream renderer and search UI remain in use.
 const ABBR={street:'st',avenue:'av',ave:'av',road:'rd',place:'pl',court:'ct',terrace:'ter',parkway:'py',pkwy:'py',
   drive:'dr',lane:'ln',square:'sq',boulevard:'blvd',highway:'hwy',circle:'cir',north:'n',south:'s',east:'e',west:'w',
-  saint:'st',mount:'mt',massachusetts:'mass',theater:'theatre'};
+  mathematics:'math',saint:'st',mount:'mt',massachusetts:'mass',theater:'theatre'};
 export const normalize=value=>String(value??'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
   .replace(/['’]/g,'').replace(/[^a-z0-9 ]+/g,' ').split(/\s+/).filter(Boolean).map(w=>ABBR[w]||w).join(' ');
 
@@ -36,9 +36,9 @@ export function rank(items,query,limit=8){
   const seen=new Set(),out=[];
   for(const {item} of hits){
     // Deduplicate featured-place and public-place entries for the same location.
-    const name=normalize(item.name);
-    if([...seen].some(s=>s.name===name&&Math.hypot(s.x-item.x,s.y-item.y)<200))continue;
-    seen.add({name,x:item.x,y:item.y});out.push(item);if(out.length>=limit)break;
+    const name=normalize(item.name),address=normalize(item.address);
+    if([...seen].some(s=>(item.placeId&&s.placeId===item.placeId)||(s.name===name&&Math.hypot(s.x-item.x,s.y-item.y)<200&&(!s.address||!address||s.address===address))))continue;
+    seen.add({name,x:item.x,y:item.y,address,placeId:item.placeId});out.push(item);if(out.length>=limit)break;
   }
   return out;
 }

@@ -1,4 +1,15 @@
-# Public-place search
+# Arlington place and business search
+
+The current town-wide directory is documented in [Search coverage](search-coverage.md).
+Both Walk and Atlas now index 1,112 destinations, including all 16 Arlington
+schools in the pinned MassGIS/DESE directory and all 434 existing facade-bound
+businesses. The older OSM-only / one-supplement implementation below is retained
+as history. Normal builds use the committed compact index; `search:data` rebuilds
+the directory offline, and `search:fetch` verifies the pinned school archive.
+
+---
+
+# Original public-place search
 
 The Medford fork's search UI and address/street loaders remain in use. Arlington's
 build adapter adds 118 public places from the already pinned business/place OSM

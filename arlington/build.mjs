@@ -166,12 +166,12 @@ const plugin={name:'arlington-city-profile',setup(api){
       patch('  // Lit at dusk: a glow on the lens', '  if(!heads.length)return label(group,LIFE_ILLUSTRATIONS.lamps);\n  // Lit at dusk: a glow on the lens');
     }
     if(file==='search.mjs'){
-      code='import {normalize,rank} from "../../../arlington/search/matching.mjs";\nimport {placeSearchRows} from "../../../arlington/search/places.mjs";\nimport {businessSearchRows} from "../../../arlington/businesses/profile.mjs";\n'+code;
+      code='import {normalize,rank} from "../../../arlington/search/matching.mjs";\nimport {placeSearchRows} from "../../../arlington/search/places.mjs";\n'+code;
       patch(code.slice(code.indexOf('const ABBR ='),code.indexOf('async function getJSON')), 'export const norm=normalize;\n\n');
       patch(code.slice(code.indexOf('export function rank('),code.indexOf('export function createSearch(')), 'export {rank};\n\n');
-      patch('export function createSearch(ctx) {','export function createSearch(ctx) {\n  const businesses=businessSearchRows(norm),landmarks=placeSearchRows();');
+      patch('export function createSearch(ctx) {','export function createSearch(ctx) {\n  const landmarks=placeSearchRows();');
       patch('const head = numbered ? [] : [...rank(places(), q, 3), ...rank(streets, q, 5)];\n    return [...head, ...rank(addresses || [], q, limit - head.length)].slice(0, limit);',
-        'return rank(numbered?addresses||[]:[...landmarks,...places(),...businesses,...streets,...(addresses||[])],q,limit);');
+        'return rank(numbered?addresses||[]:[...landmarks,...places(),...streets,...(addresses||[])],q,limit);');
     }
     if(file==='shell.mjs'){
       code='import {landmarkOrnament} from "../../../arlington/pilot/center/landmarks.mjs";\nimport {roofZ} from "../../../arlington/pilot/geometry.mjs";\n'+code;
@@ -222,8 +222,8 @@ const plugin={name:'arlington-city-profile',setup(api){
       code=code.replace('Structure · MassGIS records','Structure · Arlington / MassGIS records');
       code=code.replace('"Transit: MBTA, approximate",','"Transit is not loaded in this Arlington snapshot",');
       patch('$("#sources").textContent = "Sources: " + all.join(" · ");','$("#sources").textContent = "Sources: " + all.join(" · ");\n    $("#sources").insertAdjacentHTML("beforeend",` · <a href="../../data/arlington/businesses/LICENSE.txt">Business data: OSM / Overture · sources and licences</a>`);');
-      patch('Business data: OSM / Overture · sources and licences</a>','Business data: OSM / Overture · sources and licences</a> · <a href="../../data/arlington/search/NOTICE.txt">Public places: OSM / Overture</a> · <a href="../../data/arlington/streets/NOTICE.txt">Town streets / poles · methods and terms</a>');
-      patch('Public places: OSM / Overture</a>','Public places: OSM / Overture</a> · <a href="../../data/arlington/historic/NOTICE.txt">Historic styles: MHC / MassGIS</a>');
+      patch('Business data: OSM / Overture · sources and licences</a>','Business data: OSM / Overture · sources and licences</a> · <a href="../../data/arlington/search/NOTICE.txt">Public places: OSM / Overture / MassGIS</a> · <a href="../../data/arlington/streets/NOTICE.txt">Town streets / poles · methods and terms</a>');
+      patch('Public places: OSM / Overture / MassGIS</a>','Public places: OSM / Overture / MassGIS</a> · <a href="../../data/arlington/historic/NOTICE.txt">Historic styles: MHC / MassGIS</a>');
       patch('Town streets / poles · methods and terms</a>', 'Town streets / poles · methods and terms</a> · <a href="../../data/arlington/environment/NOTICE.txt">Sidewalks, crossings, fences & trees · methods</a>');
       patch('Historic styles: MHC / MassGIS</a>','Historic styles: MHC / MassGIS</a> · <a href="../../data/arlington/aerial/NOTICE.txt">2025 aerial ground / vegetation · MassGIS</a> · <a href="../../data/arlington/terrain/NOTICE.txt">Ground elevation · USGS 2021</a>');
       code=code.replace('"Structures, parcels and addresses: MassGIS"','"Structures: MassGIS and Arlington GIS; parcels and addresses: MassGIS"');
@@ -316,7 +316,15 @@ const atlasCode=await build({absWorkingDir:root,entryPoints:['viewer/city-atlas.
   api.onLoad({filter:/viewer\/city-atlas\.js$/},args=>{
     let contents=readFileSync(args.path,'utf8');
     const patch=(from,to)=>{if(!from||!contents.includes(from))throw Error('Upstream atlas search hook changed');contents=contents.replace(from,to);};
-    contents='import {atlasPlaceEntries} from "../arlington/search/places.mjs";\nimport {normalize,rank} from "../arlington/search/matching.mjs";\n'+contents;
+    contents='import {atlasPlaceEntries,atlasPlace,atlasPlaceIndex,atlasPlaceCard} from "../arlington/search/places.mjs";\nimport {normalize,rank} from "../arlington/search/matching.mjs";\n'+contents;
+    patch('function select(sel, fly = false) {', `function select(sel, fly = false) {
+  if(sel?.[0]==="l"){
+    const p=atlasPlace(sel[1]);if(!p)return;
+    selected=null;$("details").innerHTML=atlasPlaceCard(sel[1],esc);
+    if(fly){x=p.xy[0];y=p.xy[1];k=Math.max(k,1.2);}
+    history.replaceState(null,"","#place="+encodeURIComponent(p.id));schedule();return;
+  }`);
+    patch('  const h = new URLSearchParams(location.hash.slice(1));','  const h = new URLSearchParams(location.hash.slice(1));\n  if(h.has("place")){const i=atlasPlaceIndex(h.get("place"));if(i!=null)select(["l",i],true);return;}');
     patch('let entries = [];','let entries = [], searchable = [];');
     const end='  B.forEach((b, i) => entries.push([b[1].toUpperCase(), "STRUCT_ID " + b[1], "Structure, row " + b[0], ["b", i]]));';
     patch(end,end+'\n  entries.push(...atlasPlaceEntries(P));\n  searchable=entries.map(e=>({name:e[1],key:normalize(e[0]),aliases:e[4]||[],entry:e}));');
@@ -333,7 +341,7 @@ const atlasHtml=read('viewer/city-atlas.html').replaceAll('@@TITLE@@','Arlington
   .replace('<a href="./">Arlington home</a> · <a href="map/">Parcel map</a>','<a href="walk/">Arlington Walk</a>')
   .replace('Find an address, LOC_ID or STRUCT_ID','Find a place, address, LOC_ID or STRUCT_ID')
   .replace('Search address, LOC_ID or STRUCT_ID','Search place, address, LOC_ID or STRUCT_ID')
-  .replace('<div class="note" id="sources"></div>','<div class="note" id="sources"></div><p class="note">Public-place data: © OpenStreetMap contributors, ODbL; Overture / Foursquare, CDLA Permissive 2.0 / Apache 2.0. <a href="../data/arlington/search/NOTICE.txt">Attribution</a> · <a href="../data/arlington/search/places.json">Place records</a></p>')
+  .replace('<div class="note" id="sources"></div>','<div class="note" id="sources"></div><p class="note">Public-place data: © OpenStreetMap contributors, ODbL; Overture / Foursquare, CDLA Permissive 2.0 / Apache 2.0; schools: MassGIS / DESE, public domain. <a href="../data/arlington/search/NOTICE.txt">Attribution</a> · <a href="../data/arlington/search/places.json">Place records</a></p>')
   .replace('@@LICENSE@@',read('node_modules/earcut-atlas/LICENSE'))
   .replace('@@B64@@',readFileSync(resolve(root,'data/arlington/atlas.json.gz')).toString('base64'))
   .replace('@@JS@@',atlasCode.outputFiles[0].text.replaceAll('</script','<\\/script'));

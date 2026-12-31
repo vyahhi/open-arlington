@@ -1,0 +1,12 @@
+{
+  "checked": "2026-12-31",
+  "records": [
+    {
+      "school": "00100038",
+      "point_osm": "node/358283468",
+      "address": "12 Mill Brook Drive",
+      "source": "https://menotomy.arlington.k12.ma.us/apps/pages/index.jsp?pREC_ID=2405981&type=d&uREC_ID=2867910",
+      "note": "The school's current physical contact page supersedes the former 17 Irving Street location still present in the MassGIS/DESE directory. The pinned OSM campus point supplies a navigation aid, not a measured entrance."
+    }
+  ]
+}

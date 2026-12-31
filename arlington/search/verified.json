@@ -21,6 +21,22 @@
       "address": "50 Mill Street",
       "source": "https://www.mathschool.com/locations/arlington",
       "note": "The official Arlington campus page confirms the branch name and 50 Mill Street address. Search aliases are navigation aids. The cached Overture location has confidence 0.77; this explicit verified exception does not lower the general import threshold. It identifies a tenant, not the whole parcel or an observed entrance."
+    },
+    {
+      "overture": "282d4b6f-38eb-42bd-b859-d0e4deb9f537",
+      "name": "Kumon Math and Reading Center of Arlington",
+      "aliases": [
+        "Kumon Arlington",
+        "Kumon Math and Reading Center"
+      ],
+      "category": "tutoring_service",
+      "address": "1351 Massachusetts Avenue",
+      "source": "https://www.kumon.com/arlington-ma/",
+      "supersedes": [
+        "node/5821290363"
+      ],
+      "note": "The current operator site confirms 1351 Massachusetts Avenue; the cached OSM node still has 1343. Keep the original source point and an exact nearby native-address link, without inventing an entrance or a second branch.",
+      "checked": "2026-12-31"
     }
   ]
 }

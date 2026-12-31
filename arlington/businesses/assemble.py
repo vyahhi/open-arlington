@@ -31,8 +31,9 @@ def norm(value):
 
 def address(value):
     s = str(value).upper().split('#')[0]
-    for old, new in [('MASSACHUSETTS', 'MASS'), ('AVENUE', 'AVE'), ('STREET', 'ST'), ('ROAD', 'RD'), ('BOULEVARD', 'BLVD'), ('SQUARE', 'SQ')]:
+    for old, new in [('MASSACHUSETTS', 'MASS'), ('AVENUE', 'AVE'), ('STREET', 'ST'), ('ROAD', 'RD'), ('BOULEVARD', 'BLVD'), ('SQUARE', 'SQ'), ('DRIVE', 'DR'), ('LANE', 'LN'), ('EXTENSION', 'EXT')]:
         s = re.sub(r'\b'+old+r'\b', new, s)
+    s = re.sub(r'\s+(?:SUITE|STE|UNIT)\s+[A-Z0-9-]+.*$', '', s)
     m = re.match(r'^\s*(\d+)(?:\s*[-–]\s*(\d+))?(?:[A-Z])?\s+([A-Z0-9 .]+)', s)
     return (int(m[1]), int(m[2] or m[1]), norm(m[3])) if m else None
 

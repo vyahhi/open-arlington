@@ -65,6 +65,11 @@ def verified_places(cache, config, snapshot, boundary, tree, point):
             raise ValueError('Verified place needs a source point')
         p = point(geom.x,geom.y)
         candidates = [int(i) for i in tree.query(p,predicate='intersects')]
+        if len(candidates)!=1:
+            from arlington.search.directory import location
+            polygons=[polygon(v['rings'])for v in snapshot['parcels']]
+            linked=location(p,verified['address'],snapshot,polygons,tree)['parcel']
+            candidates=[i for i,v in enumerate(snapshot['parcels'])if v['id']==linked]
         if not boundary.covers(p) or len(candidates) != 1:
             raise ValueError('Verified place needs an unambiguous native parcel')
         parcel = snapshot['parcels'][candidates[0]]
@@ -80,7 +85,7 @@ def verified_places(cache, config, snapshot, boundary, tree, point):
                 'confidence':r.get('confidence'),'taxonomy':(r.get('taxonomy')or{}).get('primary'),
                 'licenses':sorted({v[1] for v in contributions}),
                 'contributions':[{'dataset':a,'license':b,'updated':c} for a,b,c in contributions],
-                'verification':{'provider':'Official operator','url':verified['source'],'checked':config['checked'],
+                'verification':{'provider':'Official operator','url':verified['source'],'checked':verified.get('checked',config['checked']),
                     'fields':['name','address'],'note':verified['note']}}})
     return records
 
@@ -137,13 +142,26 @@ def main(cache):
     config_raw = VERIFIED.read_bytes()
     config = json.loads(config_raw)
     records.extend(verified_places(cache,config,snapshot,boundary,tree,point))
+    from arlington.search.directory import expand_directory
+    records, coverage = expand_directory(cache,snapshot,records,source,parcels,boundary,tree,point)
     records.sort(key=lambda r: (r['name'].casefold(), r['id']))
     out = ROOT/CITY.town.out/'search'
     out.mkdir(parents=True, exist_ok=True)
+    (out/'coverage.json').write_text(json.dumps(coverage,indent=2)+'\n')
     (out/'places.json').write_text(json.dumps({'source_sha256': hashlib.sha256(raw).hexdigest(),
                                               'verified_sha256': hashlib.sha256(config_raw).hexdigest(),
                                               'overture_sha256': config['overture_sha256'],
+                                              'schools_sha256': CITY.streetscape.sources['school-directory'].sha256,
                                               'places': records}, indent=2)+'\n')
+    runtime=[]
+    for r in records:
+        item={k:r[k]for k in ['id','name','aliases','category','xy','address','parcel','business','quality']}
+        item['links']=[{'provider':v['provider'],'url':v['url']}for v in r['sources']]
+        for v in r['sources']:
+            operator=v.get('verification')or v.get('physical_location')
+            if operator:item['links'].append({'provider':'Official operator','url':operator['url']})
+        runtime.append(item)
+    (out/'index.json').write_text(json.dumps({'places':runtime},separators=(',',':'),ensure_ascii=False)+'\n')
     (out/'NOTICE.txt').write_text('Public-place names, aliases and geometry: © OpenStreetMap contributors, ODbL 1.0.\n'
                                 'https://www.openstreetmap.org/copyright\n'
                                 'Per-record source links and snapshot dates are in places.json.\n'
@@ -156,6 +174,10 @@ def main(cache):
                                 '../businesses/FOURSQUARE-NOTICE.txt.\n'
                                 'Open Arlington filters and normalizes these source records and '
                                 'adds operator-verified facts and search aliases; no logos or photos copied.\n'
+                                'School directory: MassGIS (Bureau of Geographic Information), Commonwealth of Massachusetts EOTSS / DESE, November 2026, public domain.\n'
+                                'https://www.mass.gov/info-details/massgis-data-massachusetts-schools-pre-k-through-high-school\n'
+                                'https://www.mass.gov/info-details/massgis-frequently-asked-questions\n'
+                                'Search destinations do not establish current operation, exclusive building use or permission to enter.\n'
                                 'Search points and parcel associations are navigation aids, not surveyed entrances.\n')
     print(f'Indexed {len(records)} public places; {sum(bool(r["parcel"]) for r in records)} parcel links')
 

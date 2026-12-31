@@ -37,6 +37,9 @@ PROFILE=Profile(
     streetscape=Streetscape(
         snapshot="arlington/pipeline/public/data/atlas.json.gz",out="data/arlington/environment",cache="street-source-audit",
         sources={
+            "school-directory":Layer(name="SCHOOLS_PT",sha256="17d2bf2b6a756b6ba5eb56d1a2a387c8732a78c359ce8e804256e75c459a9b45",crs="EPSG:26986",date="2026-11-09",
+                download="https://s3.us-east-1.amazonaws.com/download.massgis.digital.mass.gov/shapefiles/state/schools.zip",
+                metadata="https://www.mass.gov/info-details/massgis-data-massachusetts-schools-pre-k-through-high-school",title="MassGIS / DESE pre-K-12 school locations"),
             "osm-details":Layer(name="OSM street details",sha256='f02be2a5ef7df2d73f032d5372f43ad222780560dca1c866b93f3a4e5068e463',crs="EPSG:4326",date="2026-12-29",download="https://overpass-api.de/api/interpreter"),
             "town-roads":Layer(name="Arlington_Roads",sha256="cbe56949d55590ca2d872a4ef2d7ebd3adda11f1da37e1ada9c76221d47191e5",crs="EPSG:2249",download="https://services2.arcgis.com/s1Sh73K7qtP9JdrG/arcgis/rest/services/Arlington_Roads/FeatureServer/0"),
             "town-poles":Layer(name="Arlington_Street_Poles",sha256="3254900a45027cd2819d12fdb29690e8762cf672dda00355607c5317260e32de",crs="EPSG:2249",download="https://services2.arcgis.com/s1Sh73K7qtP9JdrG/arcgis/rest/services/Arlington_Street_Poles/FeatureServer/0"),

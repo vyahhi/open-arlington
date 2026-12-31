@@ -1,7 +1,10 @@
-# Next Arlington improvements — 2026-12-30
+# Next Arlington improvements — 2026-12-31
 
-The ground-contact pass below is now implemented. The remaining items are proposed next passes.
-Prioritize ground contact and street placement over additional roof work.
+Ground contact and town-wide destination search are implemented. The latest
+upstream pass adds connected minimap labels and subtle residential weathering;
+the latter improves illustration, not measured facade accuracy. The remaining
+items below are proposed next passes, in payoff order. Prioritize street-level
+placement over additional roof work.
 
 ## 1. Better contact with sloping ground — implemented
 
@@ -18,6 +21,12 @@ street furniture and illustrative shrubs. Test narrow sidewalks and driveway
 mouths first. Preserve recorded Town trees and poles; suppress an illustrative
 prop when evidence is ambiguous instead of moving a recorded feature.
 
+Implementation: build a shared clearance query from those existing layers and
+use it in the current Medford parked-car/prop/shrub planners. Add repeatable
+fixtures for Center, East Arlington, narrow residential sidewalks, crossings
+and steep driveway mouths. Check both overlap rejection and false suppression;
+do not change road/pedestrian graph endpoints or Town inventory positions.
+
 Do not turn an occluded aerial connection into a known driveway, entrance,
 material classification or public walking route. Original Town curb/sidewalk
 and planting-strip vectors would improve this substantially, but the export
@@ -32,6 +41,10 @@ fixtures at near/mid/far distances and profile phone frame time and memory.
 Hold all Town trunk positions, species and source height/width constraints
 fixed. This changes rendering realism, not the accuracy of tree observations.
 
+Keep the current generator as a comparison while adapting all dependent
+channels together. Measure render work, geometry bytes and frame-time
+distribution on the same desktop/phone views before selecting default detail.
+
 ## 4. Facade evidence rather than additional generic decoration
 
 Property-specific siding, porches and openings still need an authorized bulk
@@ -41,3 +54,8 @@ appearance. Extend exact parcel/card joins when more permitted records become
 available, preserving observed-versus-template fields and photo precedence.
 Copying Cambridge house models would not establish Arlington's actual facades.
 Mapillary acquisition stays paused and RentCast remains skipped.
+
+The next data acquisition should be a permitted bulk assessor exterior export
+or delivered original pavement/sidewalk vectors. Both can improve known gaps
+across town. No additional generic weathering, copied foreign-city house models
+or commercial listing guesses can establish a particular Arlington facade.

@@ -27,6 +27,11 @@ const plugin={name:'arlington-city-profile',setup(api){
     let code=readFileSync(args.path,'utf8');const file=args.path.split('/').at(-1);
     if(file==='sound.mjs')throw Error('Audio is not part of the Arlington build');
     const patch=(from,to)=>{if(!from||!code.includes(from))throw Error('Upstream pilot hook changed: '+file+' '+from.slice(0,65));code=code.replace(from,to);};
+    if(file==='minimap.mjs'){
+      code='import {mapLabels} from "../../../arlington/navigation/minimap.mjs";\n'+code;
+      patch('  const g = canvas.getContext("2d");','  const g = canvas.getContext("2d");\n  const labelMap=mapLabels(ctx,canvas);');
+      patch('    g.fillText("N", C, 36);','    g.fillText("N", C, 36);\n    labelMap(g,s);');
+    }
     if(file==='fronts.mjs'){
       code='import {mappedDoorReplacesInferred} from "../../../arlington/openings/profile.mjs";\n'+code;
       code='import {streetSegments,segmentProfile} from "../../../arlington/streets/profile.mjs";\nimport {businessInfo,businessClass} from "../../../arlington/businesses/profile.mjs";\nimport {assessorPorch} from "../../../arlington/assessor/profile.mjs";\nimport {pilotForRow,pilotLook,pilotSegments} from "../../../arlington/pilot/profile.mjs";\n'+code;
@@ -65,6 +70,11 @@ const plugin={name:'arlington-city-profile',setup(api){
       code=code.replace('"OpenStreetMap (Map data (c) OpenStreetMap contributors, ODbL) on the shop front nearest each "','"OSM / Overture public place records (see per-listing provenance) on a frontage of the matched structure nearest each "');
     }
     if(file==='relief.mjs'){
+      code='import {weatheringBatch} from "../../../arlington/weathering/profile.mjs";\n'+code;
+      patch('  const blocks = [], glass = [], labels = [];','  const blocks = [], glass = [], labels = [];\n  const weather=weatheringBatch(plans,new URLSearchParams(location.search).get("weathering")!=="off");');
+      patch('room, arr === glass ? [room ? x : 0, y, bw, bh] : null, shear]);','room, arr === glass ? [room ? x : 0, y, bw, bh] : null, shear]);\n        if(arr===glass)weather.glaze(p,arr.at(-1));');
+      patch('drop + 0.35 + 0.8, 0.2, fc);','drop + 0.35 + 0.8, 0.2, fc);\n          weather.footing(p,blocks.at(-1));');
+      patch('  group.userData.names = labels.map(l => l.text);','  group.userData.names = labels.map(l => l.text);\n  weather.finish(group);');
       code='import {entryFlight,groundedBox} from "../../../arlington/terrain/contact.mjs";\n'+code;
       patch('const drop = Math.max(0, p.floor - ground(gx, gy));\n        const steps = Math.min(8, Math.max(1, Math.round(drop / 0.62)));\n        const riser = drop / steps;', 'const {drop,steps,riser} = entryFlight(ground,w,cu,p.floor);');
       patch('box(0, -drop / 2, 1.6, dw + 2.2, drop, 3.2, stone);', 'groundedBox(box,ground,w,cu,p.floor,0,0,1.6,dw+2.2,3.2,stone);');
@@ -235,10 +245,12 @@ const plugin={name:'arlington-city-profile',setup(api){
       patch('return {mode, city, ...view, assessor:', 'return {mode, city, ...view, openings:q.get("openings")==="off"?"off":null, assessor:');
       patch('return {mode, city, ...view, openings:', 'return {mode, city, ...view, historic:q.get("historic")==="off"?"off":null, openings:');
       patch('return {mode, city, ...view, historic:', 'return {mode, city, ...view, terrainMode:q.get("terrain")==="coarse"?"coarse":null,aerial:q.get("aerial")==="off"?"off":null, historic:');
+      patch('return {mode, city, ...view, terrainMode:', 'return {mode, city, ...view, weathering:q.get("weathering")==="off"?"off":null, terrainMode:');
       patch('export function writeState(s) {\n  const q = new URLSearchParams();','export function writeState(s) {\n  const q = new URLSearchParams();\n  if (["off","freeman","center"].includes(s.pilot)) q.set("pilot",s.pilot);');
       patch('  if (["off","freeman","center"].includes(s.pilot)) q.set("pilot",s.pilot);', '  if (["off","freeman","center"].includes(s.pilot)) q.set("pilot",s.pilot);\n  if(s.assessor==="off")q.set("assessor","off");');
       patch('  if(s.assessor==="off")q.set("assessor","off");','  if(s.assessor==="off")q.set("assessor","off");\n  if(s.openings==="off")q.set("openings","off");\n  if(s.historic==="off")q.set("historic","off");');
       patch('  if(s.historic==="off")q.set("historic","off");','  if(s.historic==="off")q.set("historic","off");\n  if(s.aerial==="off")q.set("aerial","off");\n  if(s.terrainMode==="coarse")q.set("terrain","coarse");');
+      patch('  if(s.terrainMode==="coarse")q.set("terrain","coarse");','  if(s.terrainMode==="coarse")q.set("terrain","coarse");\n  if(s.weathering==="off")q.set("weathering","off");');
       code=code.replace('name, kind, dbh: dbh >= 0','name, kind, height: Number(t[col("Height")]) || null, dbh: dbh >= 0');
     }
     if(file==='green-plan.mjs'){

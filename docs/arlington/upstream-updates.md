@@ -1,3 +1,75 @@
+# Selected upstream updates — 2026-12-31
+
+Compared the latest fetched [OpenMedford `c8ad4544`](https://github.com/natea/OpenMedford/commit/c8ad45446bdabdddcd02847b42dde37935f385d6)
+and [Open Cambridge `4a3db9a2`](https://github.com/burhanazeem/open-cambridge/commit/4a3db9a23bf054a013590bc43626f5148c26678e).
+Medford has no new commits since the previous check. Cambridge has advanced
+substantially. Compatible changes are integrated as attributed source backports
+into the retained Medford fork; published history is not rebased or force-pushed.
+
+## Applied in this pass
+
+- Cambridge [`4974483a`](https://github.com/burhanazeem/open-cambridge/commit/4974483ac6ff394bbdfc8fe1005847130df4acd3)
+  and [`e1cf4e32`](https://github.com/burhanazeem/open-cambridge/commit/e1cf4e32c495814f7fc8cb4bc2bd56572eaa9e57):
+  a nearby street/junction caption and a junction dot on the walking minimap.
+  The shared helper follows actual connected endpoints in both directions,
+  including acute branches hidden from the turn menu. Geometric crossings with
+  different node identities do not become junctions. The Medford integration
+  labels the road graph drawn by the minimap, leaves pedestrian navigation
+  independent, hides labels beyond 75 feet from a road, bounds the junction to
+  the visible radius, and keeps place/heading/north markers legible. Labels are
+  also included in the canvas's accessible description. Map tap conversion is
+  untouched.
+- Cambridge [`d0ba5a9b`](https://github.com/burhanazeem/open-cambridge/commit/d0ba5a9bb01e0babf05dcdea5abcbd386e1fb22c):
+  faint runoff under rendered sash pairs and low foundation splash on a fixed
+  subset of ordinary residential facades. This reuses the upstream generator
+  and multiply shader, with narrow optional floor/footing-bottom offsets for
+  Medford's absolute elevations. Existing light/shadow and facade colour remain
+  underneath; the tint is bounded and fades at distance and grazing angles.
+  A single instanced mesh is appended to each relief batch. Its geometry,
+  instance buffers and private material are disposed with the batch and it
+  cannot intercept picking.
+  Photo-supported buildings, businesses, shops, apartments and civic buildings
+  are excluded. These are **generic illustrated marks**, not observed condition,
+  material or maintenance evidence. `?weathering=off` retains the earlier drawing.
+
+No Arlington data records or source geometry were changed. The 25 photo
+overrides, native heights/footprints, roofs, tree inventory and separate
+road/pedestrian graphs stay intact. No foreign municipal layers, compiled
+bundles, upstream audio, lawn pipeline or new facade model system was imported.
+
+## Reviewed and deferred
+
+Cambridge's new landmarks and researched homes describe Cambridge/Boston, not
+Arlington. Its driving-overlap fixes target `traffic/drive.mjs`, which this
+Medford street-life implementation does not run. New character casting likewise
+uses a different avatar pipeline. Importing those files alone would have no
+effect here. The finer leaves still require the complete foliage compatibility
+pass described below; copying just a leaf atlas or shader would break the older
+Medford buffer/merge contract.
+
+## Validation
+
+Frozen pre-backport results cover 1,514 road/pedestrian navigation samples,
+including nearest, advance, turn-menu and default junction queries. Synthetic
+fixtures verify sharp branches, explicit overpass separation, both directions,
+reach limits and nearest-junction updates. Weathering tests cover paired sashes,
+bounded eligible classes, stable placement, deduplicated foundation tint,
+absolute elevations and material disposal. Desktop/phone comparisons cover
+Center, a sloping residential street and Freeman: body/roof/material records,
+tree/route records and all existing trim/glass matrices/colours must match the
+disabled view exactly. Browser checks also exercise caption bounds and controls.
+
+Validation completed: production build, 91 JavaScript tests, 48 Python tests,
+58 desktop/phone browser tests and snapshot consistency. Final focused browser
+checks also cover tablet-width caption clearance. Unit tests verify the batch's
+material and instance disposal events. The data version stays `daa5ddad55a6`;
+no source GIS records changed.
+
+See [the next improvement priorities](next-improvements.md) for accuracy work
+beyond these rendering/navigation changes.
+
+---
+
 # Selected upstream updates — 2026-12-30
 
 Checked [OpenMedford `c8ad4544`](https://github.com/natea/OpenMedford/commit/c8ad45446bdabdddcd02847b42dde37935f385d6)

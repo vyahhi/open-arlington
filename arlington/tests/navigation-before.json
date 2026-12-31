@@ -1,0 +1,16 @@
+{
+  "description": "Frozen original default navigation results, before map-only includeSharpBranches backport, 2026-12-31",
+  "source": "72f7ebb0:viewer/navigation.mjs",
+  "behavior": {
+    "roads": {
+      "paths": 3910,
+      "samples": 460,
+      "sha256": "8ed6089485d7ec457aff7d9ebec78c706b08bcdb9617a870c7a7a55e4380ce60"
+    },
+    "pedestrians": {
+      "paths": 8943,
+      "samples": 1054,
+      "sha256": "bf021a004c93c6fbc39ff4d23ee1187cfb0afe990a91bb6dee92f85a5b894e6f"
+    }
+  }
+}
